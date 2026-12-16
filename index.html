@@ -46,6 +46,10 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
+    .map-status {
+      font-size: 11px;
+      color: #94a3b8;
+    }
     .controls {
       display: flex;
       align-items: center;
@@ -196,9 +200,10 @@
     <div class="title-group">
       <h1>人类迁徙与外部视角历史看板</h1>
       <span class="era-badge" id="eraBadge">加载中...</span>
+      <span class="map-status" id="mapStatus"></span>
     </div>
     <div class="controls">
-      <button class="layer-btn active" data-layer="zones">历史区域边界（非现代国界）</button>
+      <button class="layer-btn active" data-layer="histMap">历史版图边界</button>
       <button class="layer-btn active" data-layer="pop">人口分布亮度</button>
       <button class="layer-btn active" data-layer="routes">迁徙与接触弧线</button>
       <button class="layer-btn active" data-layer="nodes">观察与外部视角节点</button>
@@ -232,23 +237,12 @@
   <div class="tooltip" id="tooltip"></div>
 
   <script>
-    // 各时期历史区域轮廓（采用平滑闭合曲线贴合地理与历史范围演变，不使用现代国界与跨大陆方框）
+    // 对应 aourednik/historical-basemaps 切片年份：bc10000, bc500, 200, 700, 1300, 1800, 1994
     const ERAS = [
       {
         label: "约 7万年前 · 非洲出发",
-        summary: "早期智人主干在东非裂谷与高地集聚并向红海门户推进；边界按当时东非宜居生态带与南部沿海带勾勒。",
-        zones: [
-          {
-            name: "东非裂谷—高地生态带（古环境范围）",
-            color: "#34d399",
-            coords: [[32, 12], [38, 14], [43, 11], [41, 4], [39, -5], [34, -7], [31, 0], [32, 12]]
-          },
-          {
-            name: "南部非洲沿海宜居带（古环境范围）",
-            color: "#34d399",
-            coords: [[17, -26], [22, -29], [28, -32], [31, -28], [29, -34], [21, -35], [17, -31], [17, -26]]
-          }
-        ],
+        histYear: "bc10000",
+        summary: "早期智人主干在东非集聚并向红海门户推进；历史版图参考远古时期（bc10000）底图，人口集中在非洲适宜区域。",
         popSpots: [
           { name: "东非高地与裂谷带", coords: [37.5, 4.5], r: 75, intensity: 0.85 },
           { name: "南部非洲沿海", coords: [24.0, -31.0], r: 55, intensity: 0.45 }
@@ -260,19 +254,8 @@
       },
       {
         label: "约 6万 - 5万年前 · 走出非洲与混合",
-        summary: "人群经红海与黎凡特进入西亚并与古人类发生接触，随后沿南亚沿海向东扩散。",
-        zones: [
-          {
-            name: "黎凡特—两河—波斯湾早期接触带",
-            color: "#38bdf8",
-            coords: [[34, 35], [40, 36], [46, 33], [52, 27], [49, 24], [42, 28], [35, 27], [34, 35]]
-          },
-          {
-            name: "南亚沿海扩散带",
-            color: "#38bdf8",
-            coords: [[68, 23], [73, 19], [77, 9], [83, 18], [90, 21], [92, 14], [81, 7], [71, 9], [68, 23]]
-          }
-        ],
+        histYear: "bc10000",
+        summary: "人群跨出非洲进入西亚与南亚沿海，与尼安德特人、丹尼索瓦人发生基因接触与混合。",
         popSpots: [
           { name: "东非与红海沿岸", coords: [39.5, 9.0], r: 70, intensity: 0.65 },
           { name: "黎凡特与波斯湾边缘", coords: [44.0, 29.0], r: 65, intensity: 0.55 },
@@ -286,24 +269,8 @@
       },
       {
         label: "约 4.5万 - 3.5万年前 · 欧亚与萨胡尔扩散",
-        summary: "低海平面时期的巽他—萨胡尔跨海带，以及南欧、印度次大陆与东亚中纬度河谷/沿海定居带。",
-        zones: [
-          {
-            name: "南欧—多瑙河早期定居带",
-            color: "#38bdf8",
-            coords: [[4, 44], [14, 46], [24, 44], [27, 38], [16, 37], [6, 41], [4, 44]]
-          },
-          {
-            name: "巽他—萨胡尔跨海带（低海平面范围）",
-            color: "#38bdf8",
-            coords: [[100, 5], [109, 0], [122, -5], [135, -11], [147, -14], [150, -28], [142, -35], [126, -24], [111, -9], [100, 5]]
-          },
-          {
-            name: "东亚中纬度河谷与沿海带",
-            color: "#38bdf8",
-            coords: [[105, 38], [114, 39], [121, 38], [122, 30], [116, 24], [108, 24], [105, 38]]
-          }
-        ],
+        histYear: "bc10000",
+        summary: "人类跨海抵达萨胡尔大陆（澳大利亚/新几内亚），并向欧洲与东亚草原/河谷带扩散。",
         popSpots: [
           { name: "萨胡尔大陆沿海", coords: [135.0, -22.0], r: 75, intensity: 0.5 },
           { name: "南欧与多瑙河流域", coords: [16.0, 44.0], r: 70, intensity: 0.55 },
@@ -318,19 +285,8 @@
       },
       {
         label: "约 2万 - 1.5万年前 · 跨越白令进入美洲",
-        summary: "末次盛冰期前后，人群经白令连接区进入北美并沿太平洋/内陆向南扩散。",
-        zones: [
-          {
-            name: "白令连接区与西北走廊",
-            color: "#a78bfa",
-            coords: [[164, 65], [176, 63], [-166, 62], [-146, 63], [-133, 56], [-142, 53], [-164, 56], [164, 65]]
-          },
-          {
-            name: "美洲早期扩散带",
-            color: "#a78bfa",
-            coords: [[-124, 48], [-110, 41], [-97, 30], [-85, 16], [-77, 2], [-73, -16], [-69, -33], [-75, -34], [-78, -14], [-94, 15], [-116, 33], [-124, 48]]
-          }
-        ],
+        histYear: "bc10000",
+        summary: "末次盛冰期前后，人群经白令陆桥进入北美并沿太平洋海岸与内陆向南扩散。",
         popSpots: [
           { name: "白令与阿拉斯加边缘", coords: [-155.0, 62.0], r: 55, intensity: 0.4 },
           { name: "北美西部与中部", coords: [-105.0, 39.0], r: 75, intensity: 0.45 },
@@ -343,30 +299,9 @@
         nodeIds: ["beringia_americas"]
       },
       {
-        label: "约前 3500 - 前 500 年 · 希腊城邦、伊朗高原、印度河谷与外部称谓",
-        summary: "希腊城邦与爱琴海网络、伊朗高原定居圈、印度河与恒河平原、东亚大河平原各自形成独立定居区；南亚与地中海文献开始记录 Cīna / Seres。",
-        zones: [
-          {
-            name: "希腊城邦与爱琴海—地中海东缘",
-            color: "#38bdf8",
-            coords: [[19, 40], [24, 41], [27, 39], [26, 35], [21, 36], [19, 40]]
-          },
-          {
-            name: "伊朗高原与两河边缘定居带",
-            color: "#f59e0b",
-            coords: [[44, 35], [51, 37], [60, 35], [62, 27], [53, 26], [46, 30], [44, 35]]
-          },
-          {
-            name: "印度河—恒河定居带",
-            color: "#34d399",
-            coords: [[68, 31], [75, 31], [84, 27], [88, 23], [82, 21], [74, 24], [69, 26], [68, 31]]
-          },
-          {
-            name: "东亚大河平原定居带（外部称 Cīna / Seres 产区）",
-            color: "#f59e0b",
-            coords: [[106, 38], [114, 39], [120, 37], [121, 30], [115, 24], [108, 25], [106, 38]]
-          }
-        ],
+        label: "约前 3500 - 前 500 年 · 古典版图与早期外部称谓",
+        histYear: "bc500",
+        summary: "加载约前 500 年历史版图（可见希腊/地中海、波斯/伊朗、印度与早期政体边界）；南亚与地中海文献开始出现对东方丝绸与 Cīna / Seres 的记录。",
         popSpots: [
           { name: "美索不达米亚两河流域", coords: [44.4, 33.3], r: 75, intensity: 0.9 },
           { name: "尼罗河三角洲与河谷", coords: [31.2, 29.8], r: 70, intensity: 0.9 },
@@ -380,30 +315,9 @@
         nodeIds: ["mesopotamia_nile", "ext_cina_seres"]
       },
       {
-        label: "公元 3 - 8 世纪 · 罗马演进、伊朗高原、印度次大陆与外部记录",
-        summary: "罗马向地中海与欧洲扩张后逐步分裂，伊朗高原与两河间政权更迭，印度次大陆定居与贸易扩展；粟特文书、突厥碑铭与波斯史书从外部记录东亚。",
-        zones: [
-          {
-            name: "罗马地中海—欧洲—近东范围（3 - 8 世纪演进）",
-            color: "#38bdf8",
-            coords: [[-7, 46], [8, 48], [24, 45], [38, 41], [41, 33], [32, 30], [14, 32], [-5, 35], [-7, 46]]
-          },
-          {
-            name: "伊朗高原与河中边缘范围",
-            color: "#f59e0b",
-            coords: [[45, 37], [55, 39], [67, 40], [66, 32], [58, 26], [48, 28], [45, 37]]
-          },
-          {
-            name: "印度次大陆定居与商贸范围",
-            color: "#34d399",
-            coords: [[70, 30], [79, 28], [89, 24], [85, 13], [77, 8], [72, 16], [70, 30]]
-          },
-          {
-            name: "东亚定居带（外部称 Tabgach 等）",
-            color: "#f59e0b",
-            coords: [[106, 39], [116, 40], [122, 36], [120, 25], [109, 24], [106, 39]]
-          }
-        ],
+        label: "公元 3 - 8 世纪 · 罗马演进、伊朗高原与外部记录",
+        histYear: "200",
+        summary: "加载公元 200 年前后历史版图（展示罗马帝国环地中海与欧洲/近东边界、帕提亚/伊朗、印度与东亚版图）；粟特文书、突厥碑铭与波斯史书从外部记录东亚。",
         popSpots: [
           { name: "地中海与意大利/高卢", coords: [12.0, 42.0], r: 85, intensity: 0.85 },
           { name: "伊朗高原与河中绿洲", coords: [56.0, 35.0], r: 75, intensity: 0.8 },
@@ -417,30 +331,9 @@
         nodeIds: ["ext_sogdian_turkic", "ext_talas_persia"]
       },
       {
-        label: "9 - 14 世纪 · 日本列岛、伊朗/伊利汗国、印度与外部游记",
-        summary: "日本列岛形成成熟定居与海上交流圈，伊朗高原纳入欧亚陆路与伊利汗国联系网，印度次大陆与印度洋贸易兴盛；日本僧侣日记、波斯《史集》与游记记录东亚。",
-        zones: [
-          {
-            name: "日本列岛定居与近海圈",
-            color: "#34d399",
-            coords: [[130, 32], [135, 35], [140, 38], [142, 42], [139, 39], [133, 33], [130, 32]]
-          },
-          {
-            name: "伊朗高原与两河—中亚通道带",
-            color: "#f59e0b",
-            coords: [[44, 37], [56, 39], [68, 38], [64, 27], [52, 26], [44, 37]]
-          },
-          {
-            name: "印度次大陆与沿海港湾带",
-            color: "#38bdf8",
-            coords: [[70, 29], [80, 27], [89, 23], [84, 11], [77, 8], [71, 17], [70, 29]]
-          },
-          {
-            name: "东亚定居带（外部称 Khitai / Manzi）",
-            color: "#f59e0b",
-            coords: [[107, 40], [118, 41], [122, 34], [119, 24], [108, 24], [107, 40]]
-          }
-        ],
+        label: "9 - 14 世纪 · 中世纪版图、日本、伊朗、印度与游记",
+        histYear: "1300",
+        summary: "加载公元 1300 年前后历史版图（展示欧洲、伊朗/伊利汗国、印度、日本与欧亚版图）；日本僧侣日记、波斯《史集》与伊本·白图泰游记从外部记录东亚。",
         popSpots: [
           { name: "西欧与地中海沿岸", coords: [8.0, 45.0], r: 85, intensity: 0.82 },
           { name: "中东与印度洋沿岸", coords: [55.0, 25.0], r: 80, intensity: 0.82 },
@@ -455,30 +348,9 @@
         nodeIds: ["ext_enin_japan", "ext_rashid_ibn"]
       },
       {
-        label: "16 - 19 世纪 · 伊朗高原、印度次大陆、日本与外部档案",
-        summary: "伊朗高原、印度次大陆与日本列岛各自形成清晰的历史地理范围；沙俄北疆档案与欧洲商馆账本从外部记录东亚。",
-        zones: [
-          {
-            name: "日本列岛范围",
-            color: "#34d399",
-            coords: [[130, 32], [136, 35], [141, 39], [143, 43], [139, 39], [133, 33], [130, 32]]
-          },
-          {
-            name: "伊朗高原范围",
-            color: "#f59e0b",
-            coords: [[45, 38], [55, 39], [63, 35], [61, 26], [51, 26], [45, 38]]
-          },
-          {
-            name: "印度次大陆范围",
-            color: "#38bdf8",
-            coords: [[68, 31], [79, 29], [90, 24], [85, 12], [77, 8], [71, 18], [68, 31]]
-          },
-          {
-            name: "东亚定居与沿海接触带",
-            color: "#a78bfa",
-            coords: [[106, 41], [119, 41], [123, 34], [119, 23], [107, 23], [106, 41]]
-          }
-        ],
+        label: "16 - 19 世纪 · 近代早期版图与外部档案",
+        histYear: "1800",
+        summary: "加载 1800 年前后历史版图；沙俄西伯利亚远征与《尼布楚条约》从北亚拼合疆界，葡西荷东印度公司与使团档案从沿海记录贸易与人口流动。",
         popSpots: [
           { name: "欧洲与大西洋沿岸", coords: [4.0, 48.0], r: 90, intensity: 0.9 },
           { name: "美洲沿海与殖民定居区", coords: [-75.0, 22.0], r: 85, intensity: 0.72 },
@@ -494,34 +366,8 @@
       },
       {
         label: "20 - 21 世纪 · 现代全球人口与都市网络",
-        summary: "全球人口规模跃升，各区域以各自都市与人口高密度聚落带呈现，不画跨大陆大框。",
-        zones: [
-          {
-            name: "欧洲都市带（人口聚落范围）",
-            color: "#38bdf8",
-            coords: [[-6, 51], [8, 52], [18, 49], [16, 42], [2, 43], [-6, 51]]
-          },
-          {
-            name: "伊朗高原与西亚都市带",
-            color: "#f59e0b",
-            coords: [[45, 37], [55, 38], [62, 34], [58, 27], [48, 28], [45, 37]]
-          },
-          {
-            name: "印度次大陆高密度人口带",
-            color: "#34d399",
-            coords: [[70, 30], [80, 28], [89, 23], [83, 12], [77, 8], [72, 18], [70, 30]]
-          },
-          {
-            name: "日本列岛都市带",
-            color: "#34d399",
-            coords: [[130, 32], [136, 35], [141, 39], [142, 42], [139, 39], [133, 33], [130, 32]]
-          },
-          {
-            name: "东亚高密度人口带",
-            color: "#f59e0b",
-            coords: [[107, 40], [119, 40], [122, 32], [118, 23], [108, 24], [107, 40]]
-          }
-        ],
+        histYear: "1994",
+        summary: "加载晚近历史底图（1994），重点以人口亮度与跨洲流动呈现全球聚落格局，不将区域强行涂成单调色块。",
         popSpots: [
           { name: "东亚都市群", coords: [114.0, 31.0], r: 108, intensity: 1.0 },
           { name: "南亚人口稠密区", coords: [79.0, 22.5], r: 102, intensity: 1.0 },
@@ -555,25 +401,27 @@
       modern_global: { time: "20 - 21 世纪", title: "全球化人口与城市网络", coords: [0.0, 20.0], source: "现代人口与交通数据", desc: "全球人口规模跃升，跨洲流动与都市圈形成。" }
     };
 
-    const layers = { zones: true, pop: true, routes: true, nodes: true };
+    const layers = { histMap: true, pop: true, routes: true, nodes: true };
+    const histGeoCache = new Map();
     let currentEraIdx = 0;
     let timer = null;
+    let worldLand = null;
 
     const svg = d3.select("#map");
     const width = () => svg.node().clientWidth || 900;
     const height = () => svg.node().clientHeight || 560;
     const projection = d3.geoNaturalEarth1();
     const pathGen = d3.geoPath().projection(projection);
-    const smoothLine = d3.line().curve(d3.curveCatmullRomClosed.alpha(0.5));
 
     const defs = svg.append("defs");
     const gLand = svg.append("g");
-    const gZones = svg.append("g");
+    const gHist = svg.append("g");
     const gPop = svg.append("g");
     const gRoutes = svg.append("g");
     const gNodes = svg.append("g");
 
     const tooltip = d3.select("#tooltip");
+    const statusEl = document.getElementById("mapStatus");
 
     function showTip(evt, html) {
       tooltip.html(html)
@@ -583,6 +431,29 @@
     }
     function hideTip() {
       tooltip.style("opacity", 0);
+    }
+
+    async function loadHistGeo(yearKey) {
+      if (histGeoCache.has(yearKey)) {
+        return histGeoCache.get(yearKey);
+      }
+      const urls = [
+        `https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_${yearKey}.geojson`,
+        `https://cdn.jsdelivr.net/gh/aourednik/historical-basemaps@master/geojson/world_${yearKey}.geojson`
+      ];
+      for (const url of urls) {
+        try {
+          const data = await d3.json(url);
+          if (data && Array.isArray(data.features)) {
+            histGeoCache.set(yearKey, data);
+            return data;
+          }
+        } catch (_) {
+          // 尝试下一个镜像
+        }
+      }
+      histGeoCache.set(yearKey, null);
+      return null;
     }
 
     const ticksEl = document.getElementById("ticks");
@@ -617,13 +488,11 @@
         timer = setInterval(() => {
           const next = (currentEraIdx + 1) % ERAS.length;
           setEra(next);
-        }, 1800);
+        }, 2000);
       }
     });
 
-    let worldLand = null;
-
-    function setEra(idx) {
+    async function setEra(idx) {
       currentEraIdx = idx;
       slider.value = idx;
       const era = ERAS[idx];
@@ -651,6 +520,12 @@
         listEl.appendChild(div);
       });
 
+      statusEl.textContent = `正在加载历史底图 (${era.histYear})...`;
+      await loadHistGeo(era.histYear);
+      const cached = histGeoCache.get(era.histYear);
+      statusEl.textContent = cached
+        ? `历史版图切片: ${era.histYear} (${cached.features.length} 个历史实体)`
+        : `历史底图 (${era.histYear}) 暂不可达，显示自然地理底图`;
       render();
     }
 
@@ -667,39 +542,35 @@
           .join("path")
           .attr("class", "land")
           .attr("d", pathGen)
-          .attr("fill", "#162032")
-          .attr("stroke", "#2b3d59")
-          .attr("stroke-width", 0.9);
+          .attr("fill", "#151f30")
+          .attr("stroke", "#283852")
+          .attr("stroke-width", 0.85);
       }
 
       const era = ERAS[currentEraIdx];
+      const histData = histGeoCache.get(era.histYear);
 
-      // 1. 历史区域边界（平滑闭合轮廓，按时期演进描绘，非现代国界与方框）
-      gZones.style("display", layers.zones ? null : "none");
-      const zoneFeatures = (era.zones || []).map((z, i) => {
-        const pts = (z.coords || []).map(c => projection(c)).filter(Boolean);
-        const dPath = pts.length >= 3 ? smoothLine(pts) : null;
-        return {
-          id: `zone_${currentEraIdx}_${i}`,
-          name: z.name,
-          color: z.color || "#38bdf8",
-          d: dPath
-        };
-      }).filter(z => z.d);
+      // 1. 历史版图边界（来自 historical-basemaps GeoJSON，不强行用现代国界色块覆盖）
+      gHist.style("display", layers.histMap ? null : "none");
+      const histFeatures = (histData && Array.isArray(histData.features)) ? histData.features : [];
 
-      gZones.selectAll("path.era-zone")
-        .data(zoneFeatures, d => d.id)
+      gHist.selectAll("path.hist-entity")
+        .data(histFeatures, (d, i) => (d.properties && (d.properties.NAME || d.properties.name)) || i)
         .join("path")
-        .attr("class", "era-zone")
-        .attr("d", d => d.d)
-        .attr("fill", d => d.color)
-        .attr("fill-opacity", 0.08)
-        .attr("stroke", d => d.color)
-        .attr("stroke-width", 1.5)
-        .attr("stroke-dasharray", "6,4")
+        .attr("class", "hist-entity")
+        .attr("d", pathGen)
+        .attr("fill", "rgba(56, 189, 248, 0.045)")
+        .attr("stroke", "rgba(125, 211, 252, 0.42)")
+        .attr("stroke-width", 0.7)
         .style("cursor", "pointer")
         .on("mousemove", (evt, d) => {
-          showTip(evt, `<strong>${d.name}</strong><br/><span style="color:#94a3b8">历史演进区域边界（非现代国界）</span>`);
+          const p = d.properties || {};
+          const title = p.NAME || p.name || "未命名历史区域";
+          const partOf = p.PART_OF || p.part_of || p.SUBJECTO || "";
+          showTip(
+            evt,
+            `<strong>${title}</strong><br/><span style="color:#94a3b8">时期切片：${era.histYear}</span>${partOf ? `<br/>归属/关联：${partOf}` : ""}`
+          );
         })
         .on("mouseleave", hideTip);
 
