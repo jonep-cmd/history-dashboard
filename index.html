@@ -85,14 +85,14 @@
     .tooltip {
       position: fixed;
       pointer-events: none;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid #334155;
       color: #f1f5f9;
       padding: 8px 10px;
       border-radius: 6px;
       font-size: 12px;
       line-height: 1.45;
-      max-width: 260px;
+      max-width: 280px;
       opacity: 0;
       transition: opacity 0.12s ease;
       z-index: 30;
@@ -198,6 +198,7 @@
       <span class="era-badge" id="eraBadge">加载中...</span>
     </div>
     <div class="controls">
+      <button class="layer-btn active" data-layer="zones">时期边界（非现代国界）</button>
       <button class="layer-btn active" data-layer="pop">人口分布亮度</button>
       <button class="layer-btn active" data-layer="routes">迁徙与接触弧线</button>
       <button class="layer-btn active" data-layer="nodes">观察与外部视角节点</button>
@@ -231,10 +232,23 @@
   <div class="tooltip" id="tooltip"></div>
 
   <script>
+    // 历史/古地理分区边界：按各时期实际自然地理、生态带或历史活动/势力范围勾勒（不使用现代国界）
     const ERAS = [
       {
         label: "约 7万年前 · 非洲出发",
-        summary: "早期智人主干在东非集聚并向红海门户推进，全球总人口规模较小，主要集中在适宜气候的非洲局部区域。",
+        summary: "早期智人主干在东非集聚并向红海门户推进；边界按当时非洲宜居生态分区与红海扩散门户勾勒。",
+        zones: [
+          {
+            name: "东非—裂谷核心生态区（古环境边界）",
+            color: "#34d399",
+            coords: [[28, 12], [44, 13], [43, -8], [29, -9], [28, 12]]
+          },
+          {
+            name: "南部非洲沿海宜居带（古环境边界）",
+            color: "#34d399",
+            coords: [[16, -24], [33, -25], [31, -35], [17, -35], [16, -24]]
+          }
+        ],
         popSpots: [
           { name: "东非高地与裂谷带", coords: [37.5, 4.5], r: 75, intensity: 0.85 },
           { name: "南部非洲沿海", coords: [24.0, -31.0], r: 55, intensity: 0.45 }
@@ -246,7 +260,19 @@
       },
       {
         label: "约 6万 - 5万年前 · 走出非洲与混合",
-        summary: "人群跨出非洲进入西亚与南亚沿海，与尼安德特人、丹尼索瓦人发生基因接触与混合。",
+        summary: "人群跨出非洲进入西亚与南亚沿海，边界体现红海—黎凡特—波斯湾走廊与南亚沿海扩散带。",
+        zones: [
+          {
+            name: "黎凡特—两河—波斯湾早期接触带",
+            color: "#38bdf8",
+            coords: [[32, 36], [52, 34], [54, 23], [35, 24], [32, 36]]
+          },
+          {
+            name: "南亚沿海与陆架扩散带",
+            color: "#38bdf8",
+            coords: [[66, 24], [96, 22], [95, 6], [68, 8], [66, 24]]
+          }
+        ],
         popSpots: [
           { name: "东非与红海沿岸", coords: [39.5, 9.0], r: 70, intensity: 0.65 },
           { name: "黎凡特与波斯湾边缘", coords: [44.0, 29.0], r: 65, intensity: 0.55 },
@@ -260,7 +286,19 @@
       },
       {
         label: "约 4.5万 - 3.5万年前 · 欧亚与萨胡尔扩散",
-        summary: "人类跨海抵达萨胡尔大陆（澳大利亚/新几内亚），并向欧洲与东亚草原/河谷带扩散。",
+        summary: "边界反映低海平面时期的巽他—萨胡尔跨海带，以及南欧与东亚中纬度河谷/沿海定居带。",
+        zones: [
+          {
+            name: "巽他—萨胡尔跨海陆架带（低海平面边界）",
+            color: "#38bdf8",
+            coords: [[98, 7], [150, -5], [148, -36], [112, -34], [98, 7]]
+          },
+          {
+            name: "东亚中纬度河谷与沿海带",
+            color: "#38bdf8",
+            coords: [[102, 41], [124, 41], [122, 22], [104, 22], [102, 41]]
+          }
+        ],
         popSpots: [
           { name: "萨胡尔大陆沿海", coords: [135.0, -22.0], r: 75, intensity: 0.5 },
           { name: "南欧与多瑙河流域", coords: [16.0, 44.0], r: 70, intensity: 0.55 },
@@ -275,7 +313,19 @@
       },
       {
         label: "约 2万 - 1.5万年前 · 跨越白令进入美洲",
-        summary: "末次盛冰期前后，人群经白令陆桥进入北美并沿太平洋海岸与内陆向南扩散。",
+        summary: "末次盛冰期前后，边界勾勒白令陆桥连接区与北美太平洋/内陆向南扩散带（非现代国家边界）。",
+        zones: [
+          {
+            name: "白令陆桥与西北走廊带（冰期地理边界）",
+            color: "#a78bfa",
+            coords: [[160, 68], [-135, 68], [-132, 52], [162, 52], [160, 68]]
+          },
+          {
+            name: "美洲早期扩散带",
+            color: "#a78bfa",
+            coords: [[-128, 52], [-80, 48], [-55, -25], [-82, -35], [-128, 52]]
+          }
+        ],
         popSpots: [
           { name: "白令与阿拉斯加边缘", coords: [-155.0, 62.0], r: 55, intensity: 0.4 },
           { name: "北美西部与中部", coords: [-105.0, 39.0], r: 75, intensity: 0.45 },
@@ -289,7 +339,24 @@
       },
       {
         label: "约前 3500 - 前 500 年 · 河谷定居与早期外部称谓",
-        summary: "两河流域与尼罗河谷人口集聚；南亚与地中海文献开始出现对东方丝绸与“Cīna / Seres”的早期记录。",
+        summary: "边界标示早期大河流域与冲积平原定居圈；南亚与地中海文献开始出现对东方丝绸与 Cīna / Seres 的记载。",
+        zones: [
+          {
+            name: "两河—尼罗河早期定居与交流圈",
+            color: "#f59e0b",
+            coords: [[28, 33], [50, 36], [51, 24], [29, 22], [28, 33]]
+          },
+          {
+            name: "印度河—恒河冲积定居圈",
+            color: "#f59e0b",
+            coords: [[67, 32], [90, 29], [89, 17], [68, 19], [67, 32]]
+          },
+          {
+            name: "东亚大河平原定居圈（外部称 Cīna / Seres 产区）",
+            color: "#f59e0b",
+            coords: [[104, 39], [123, 39], [122, 23], [105, 23], [104, 39]]
+          }
+        ],
         popSpots: [
           { name: "美索不达米亚两河流域", coords: [44.4, 33.3], r: 75, intensity: 0.9 },
           { name: "尼罗河三角洲与河谷", coords: [31.2, 29.8], r: 70, intensity: 0.9 },
@@ -304,7 +371,19 @@
       },
       {
         label: "公元 3 - 8 世纪 · 粟特商路、突厥碑铭与波斯记录",
-        summary: "不依赖本土汉文史料：粟特文书记录东方战乱与商路波动，突厥碑铭称北方定居政权为 Tabgach，波斯史书记录怛罗斯交锋。",
+        summary: "边界勾勒地中海—伊朗高原、中亚绿洲商路、漠北草原与东亚定居带之间的互动与接触边界。",
+        zones: [
+          {
+            name: "地中海—伊朗高原互动带",
+            color: "#f59e0b",
+            coords: [[-5, 45], [62, 40], [60, 25], [-4, 31], [-5, 45]]
+          },
+          {
+            name: "中亚绿洲—漠北草原—东亚接触带",
+            color: "#f59e0b",
+            coords: [[62, 48], [123, 46], [122, 23], [64, 34], [62, 48]]
+          }
+        ],
         popSpots: [
           { name: "地中海与意大利/高卢", coords: [12.0, 42.0], r: 85, intensity: 0.85 },
           { name: "伊朗高原与河中绿洲", coords: [56.0, 35.0], r: 75, intensity: 0.8 },
@@ -319,7 +398,19 @@
       },
       {
         label: "9 - 14 世纪 · 日本僧侣日记、波斯《史集》与游记",
-        summary: "日本巡礼僧日记、伊利汗国波斯文《史集》（Khitai / Manzi）与伊本·白图泰游记，从外部视角勾勒东亚城市、运河与海港。",
+        summary: "边界体现当时欧亚跨陆路通道、印度洋—南海季风航线与东亚/日本列岛沿海联系圈。",
+        zones: [
+          {
+            name: "欧亚跨陆路与波斯—东亚通道带",
+            color: "#38bdf8",
+            coords: [[42, 48], [122, 45], [121, 24], [44, 28], [42, 48]]
+          },
+          {
+            name: "印度洋—南海—东海海上航贸带",
+            color: "#38bdf8",
+            coords: [[42, 26], [142, 38], [140, -8], [40, -12], [42, 26]]
+          }
+        ],
         popSpots: [
           { name: "西欧与地中海沿岸", coords: [8.0, 45.0], r: 85, intensity: 0.82 },
           { name: "中东与印度洋沿岸", coords: [55.0, 25.0], r: 80, intensity: 0.82 },
@@ -335,7 +426,19 @@
       },
       {
         label: "16 - 19 世纪 · 沙俄北疆档案与大航海商贸账本",
-        summary: "沙俄西伯利亚远征与《尼布楚条约》从北亚拼合疆界，葡西荷东印度公司与使团档案从沿海记录贸易与人口流动。",
+        summary: "边界反映西伯利亚北疆勘测推进线、东亚沿海商贸接触带与跨洋航线网络。",
+        zones: [
+          {
+            name: "西伯利亚北疆与黑龙江勘测接触带",
+            color: "#a78bfa",
+            coords: [[60, 66], [142, 64], [138, 45], [62, 48], [60, 66]]
+          },
+          {
+            name: "东亚与印度洋—大西洋海贸带",
+            color: "#a78bfa",
+            coords: [[-15, 52], [125, 42], [123, 15], [-12, 18], [-15, 52]]
+          }
+        ],
         popSpots: [
           { name: "欧洲与大西洋沿岸", coords: [4.0, 48.0], r: 90, intensity: 0.9 },
           { name: "美洲沿海与殖民定居区", coords: [-75.0, 22.0], r: 85, intensity: 0.72 },
@@ -351,7 +454,19 @@
       },
       {
         label: "20 - 21 世纪 · 现代全球人口与都市网络",
-        summary: "全球人口进入数十亿级，跨洲交通、工业化与城市化重塑全球人口亮度分布。",
+        summary: "全球人口规模跃升，边界以跨洲都市与人口高密度集聚区呈现，不以现代国界色块划分。",
+        zones: [
+          {
+            name: "欧亚—南亚—东亚高密度人口带",
+            color: "#38bdf8",
+            coords: [[-10, 56], [138, 44], [125, 8], [-8, 12], [-10, 56]]
+          },
+          {
+            name: "美洲都市与人口集聚带",
+            color: "#38bdf8",
+            coords: [[-125, 48], [-68, 46], [-45, -28], [-80, -35], [-125, 48]]
+          }
+        ],
         popSpots: [
           { name: "东亚都市群", coords: [114.0, 31.0], r: 108, intensity: 1.0 },
           { name: "南亚人口稠密区", coords: [79.0, 22.5], r: 102, intensity: 1.0 },
@@ -385,7 +500,7 @@
       modern_global: { time: "20 - 21 世纪", title: "全球化人口与城市网络", coords: [0.0, 20.0], source: "现代人口与交通数据", desc: "全球人口规模跃升，跨洲流动与都市圈形成。" }
     };
 
-    const layers = { pop: true, routes: true, nodes: true };
+    const layers = { zones: true, pop: true, routes: true, nodes: true };
     let currentEraIdx = 0;
     let timer = null;
 
@@ -397,6 +512,7 @@
 
     const defs = svg.append("defs");
     const gLand = svg.append("g");
+    const gZones = svg.append("g");
     const gPop = svg.append("g");
     const gRoutes = svg.append("g");
     const gNodes = svg.append("g");
@@ -413,7 +529,6 @@
       tooltip.style("opacity", 0);
     }
 
-    // 初始化底部刻度
     const ticksEl = document.getElementById("ticks");
     ERAS.forEach((era, idx) => {
       const span = document.createElement("span");
@@ -423,7 +538,6 @@
       ticksEl.appendChild(span);
     });
 
-    // 图层按钮
     document.querySelectorAll(".layer-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const key = btn.dataset.layer;
@@ -473,13 +587,10 @@
           <div class="event-desc">${n.desc}</div>
         `;
         div.onclick = () => {
-          const pt = projection(n.coords);
-          if (pt) {
-            gNodes.selectAll("circle.pulse-ring")
-              .filter(d => d && d.id === id)
-              .transition().duration(250).attr("r", 16)
-              .transition().duration(250).attr("r", 8);
-          }
+          gNodes.selectAll("circle.pulse-ring")
+            .filter(d => d && d.id === id)
+            .transition().duration(250).attr("r", 16)
+            .transition().duration(250).attr("r", 8);
         };
         listEl.appendChild(div);
       });
@@ -494,7 +605,6 @@
       projection.fitSize([w - 24, h - 24], worldLand || { type: "Sphere" });
       projection.translate([w / 2, h / 2]);
 
-      // 1. 纯自然陆地轮廓（不画现代国家边界线）
       if (worldLand) {
         gLand.selectAll("path.land")
           .data([worldLand])
@@ -508,7 +618,35 @@
 
       const era = ERAS[currentEraIdx];
 
-      // 2. 人口分布亮度光斑（按经纬度定居带渲染，越亮表示相对人口密度越高）
+      // 1. 时期边界（非现代国界：按该时期自然地理/生态/商贸/接触范围勾勒）
+      gZones.style("display", layers.zones ? null : "none");
+      const zoneFeatures = (era.zones || []).map((z, i) => ({
+        id: `zone_${currentEraIdx}_${i}`,
+        name: z.name,
+        color: z.color || "#38bdf8",
+        d: pathGen({
+          type: "Feature",
+          geometry: { type: "Polygon", coordinates: [z.coords] }
+        })
+      })).filter(z => z.d);
+
+      gZones.selectAll("path.era-zone")
+        .data(zoneFeatures, d => d.id)
+        .join("path")
+        .attr("class", "era-zone")
+        .attr("d", d => d.d)
+        .attr("fill", d => d.color)
+        .attr("fill-opacity", 0.08)
+        .attr("stroke", d => d.color)
+        .attr("stroke-width", 1.5)
+        .attr("stroke-dasharray", "6,4")
+        .style("cursor", "pointer")
+        .on("mousemove", (evt, d) => {
+          showTip(evt, `<strong>${d.name}</strong><br/><span style="color:#94a3b8">时期边界（非现代国界）</span>`);
+        })
+        .on("mouseleave", hideTip);
+
+      // 2. 人口分布亮度光斑
       gPop.style("display", layers.pop ? null : "none");
       defs.selectAll("radialGradient.pop-grad").remove();
 
@@ -605,7 +743,6 @@
         .attr("fill", "#f8fafc");
     }
 
-    // 加载世界陆地几何并合并为单一自然陆地轮廓
     d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json")
       .then(topo => {
         worldLand = topojson.feature(topo, topo.objects.land);
