@@ -86,6 +86,21 @@
       height: 100%;
       display: block;
     }
+    .legend-bar {
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #24324a;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
     .tooltip {
       position: fixed;
       pointer-events: none;
@@ -205,7 +220,7 @@
     <div class="controls">
       <button class="layer-btn active" data-layer="histMap">历史版图填色与边界</button>
       <button class="layer-btn active" data-layer="pop">人口分布亮度</button>
-      <button class="layer-btn active" data-layer="routes">迁徙与接触弧线</button>
+      <button class="layer-btn active" data-layer="routes">迁徙小人与弧线</button>
       <button class="layer-btn active" data-layer="nodes">观察与外部视角节点</button>
     </div>
   </header>
@@ -213,6 +228,13 @@
   <div class="main-grid">
     <div class="map-panel">
       <svg id="map"></svg>
+      <div class="legend-bar">
+        <svg width="14" height="16" viewBox="-6 -9 12 18">
+          <circle cx="0" cy="-5" r="2.6" fill="#fef08a"></circle>
+          <path d="M-3.5,0.5 C-3.5,-1.5 3.5,-1.5 3.5,0.5 L2.8,5 L-2.8,5 Z" fill="#facc15"></path>
+        </svg>
+        <span>1 个小人 = ≤ 500万迁徙/流动人口（超过 500万 每 500万 增加 1 个小人）</span>
+      </div>
     </div>
     <aside>
       <div class="card">
@@ -237,6 +259,7 @@
   <div class="tooltip" id="tooltip"></div>
 
   <script>
+    // count 表示估算迁徙/流动人口（单位：人），500万以下统一显示 1 个小人
     const ERAS = [
       {
         label: "约 7万年前 · 非洲出发",
@@ -247,7 +270,7 @@
           { name: "南部非洲沿海", coords: [24.0, -31.0], r: 55, intensity: 0.45 }
         ],
         routes: [
-          { from: [37.5, 4.5], to: [43.5, 13.0], label: "向红海门户移动", sea: false }
+          { from: [37.5, 4.5], to: [43.5, 13.0], label: "向红海门户移动", sea: false, count: 100000 }
         ],
         nodeIds: ["east_africa"]
       },
@@ -261,8 +284,8 @@
           { name: "南亚与巽他陆架沿海", coords: [85.0, 14.0], r: 85, intensity: 0.6 }
         ],
         routes: [
-          { from: [43.5, 13.0], to: [44.0, 29.0], label: "进入西亚与古人类接触带", sea: false },
-          { from: [44.0, 29.0], to: [85.0, 14.0], label: "沿南亚沿海向东扩散", sea: false }
+          { from: [43.5, 13.0], to: [44.0, 29.0], label: "进入西亚与古人类接触带", sea: false, count: 200000 },
+          { from: [44.0, 29.0], to: [85.0, 14.0], label: "沿南亚沿海向东扩散", sea: false, count: 150000 }
         ],
         nodeIds: ["east_africa", "levant_contact"]
       },
@@ -276,9 +299,9 @@
           { name: "东亚中纬度河谷与沿海", coords: [114.0, 32.0], r: 85, intensity: 0.65 }
         ],
         routes: [
-          { from: [104.0, 3.0], to: [135.0, -22.0], label: "跨海抵达萨胡尔", sea: true },
-          { from: [44.0, 29.0], to: [16.0, 44.0], label: "进入欧洲", sea: false },
-          { from: [55.0, 35.0], to: [114.0, 32.0], label: "进入东亚", sea: false }
+          { from: [104.0, 3.0], to: [135.0, -22.0], label: "跨海抵达萨胡尔", sea: true, count: 80000 },
+          { from: [44.0, 29.0], to: [16.0, 44.0], label: "进入欧洲", sea: false, count: 300000 },
+          { from: [55.0, 35.0], to: [114.0, 32.0], label: "进入东亚", sea: false, count: 350000 }
         ],
         nodeIds: ["sahul_crossing", "europe_paleo"]
       },
@@ -292,15 +315,15 @@
           { name: "安第斯与南美沿海", coords: [-72.0, -14.0], r: 70, intensity: 0.45 }
         ],
         routes: [
-          { from: [165.0, 62.0], to: [-155.0, 62.0], label: "经白令陆桥进入美洲", sea: false },
-          { from: [-155.0, 62.0], to: [-72.0, -14.0], label: "向南美扩散", sea: false }
+          { from: [165.0, 62.0], to: [-155.0, 62.0], label: "经白令陆桥进入美洲", sea: false, count: 120000 },
+          { from: [-155.0, 62.0], to: [-72.0, -14.0], label: "向南美扩散", sea: false, count: 180000 }
         ],
         nodeIds: ["beringia_americas"]
       },
       {
         label: "约前 3500 - 前 500 年 · 古典版图与早期外部称谓",
         histYear: "bc500",
-        summary: "加载约前 500 年历史版图，各历史实体以不同色块区分；南亚与地中海文献开始出现对东方丝绸与 Cīna / Seres 的记录。",
+        summary: "加载约前 500 年历史版图，各历史实体独立分色；南亚与地中海文献开始出现对东方丝绸与 Cīna / Seres 的记录。",
         popSpots: [
           { name: "美索不达米亚两河流域", coords: [44.4, 33.3], r: 75, intensity: 0.9 },
           { name: "尼罗河三角洲与河谷", coords: [31.2, 29.8], r: 70, intensity: 0.9 },
@@ -308,15 +331,15 @@
           { name: "黄河与长江冲积平原", coords: [114.5, 33.5], r: 95, intensity: 0.88 }
         ],
         routes: [
-          { from: [44.4, 33.3], to: [31.2, 29.8], label: "两河与尼罗河交流", sea: false },
-          { from: [44.4, 33.3], to: [78.0, 26.5], label: "西亚与印度河联系", sea: false }
+          { from: [44.4, 33.3], to: [31.2, 29.8], label: "两河与尼罗河交流", sea: false, count: 1200000 },
+          { from: [44.4, 33.3], to: [78.0, 26.5], label: "西亚与印度河联系", sea: false, count: 900000 }
         ],
         nodeIds: ["mesopotamia_nile", "ext_cina_seres"]
       },
       {
         label: "公元 3 - 8 世纪 · 罗马演进、伊朗高原与外部记录",
         histYear: "200",
-        summary: "加载公元 200 年前后历史版图，不同历史版块分色显示；粟特文书、突厥碑铭与波斯史书从外部记录东亚。",
+        summary: "加载公元 200 年前后历史版图，不同历史版块独立分色显示；粟特文书、突厥碑铭与波斯史书从外部记录东亚。",
         popSpots: [
           { name: "地中海与意大利/高卢", coords: [12.0, 42.0], r: 85, intensity: 0.85 },
           { name: "伊朗高原与河中绿洲", coords: [56.0, 35.0], r: 75, intensity: 0.8 },
@@ -324,8 +347,8 @@
           { name: "东亚平原与河西绿洲", coords: [113.5, 33.0], r: 95, intensity: 0.9 }
         ],
         routes: [
-          { from: [66.9, 39.7], to: [108.9, 34.3], label: "粟特与中亚商路", sea: false },
-          { from: [71.5, 42.5], to: [52.0, 35.0], label: "怛罗斯与波斯通道", sea: false }
+          { from: [66.9, 39.7], to: [108.9, 34.3], label: "粟特与中亚商路", sea: false, count: 2500000 },
+          { from: [71.5, 42.5], to: [52.0, 35.0], label: "怛罗斯与波斯通道", sea: false, count: 1800000 }
         ],
         nodeIds: ["ext_sogdian_turkic", "ext_talas_persia"]
       },
@@ -340,9 +363,9 @@
           { name: "东亚与日本列岛定居带", coords: [116.0, 32.0], r: 98, intensity: 0.94 }
         ],
         routes: [
-          { from: [58.0, 36.0], to: [116.4, 39.9], label: "伊利汗国与欧亚陆路", sea: false },
-          { from: [55.0, 24.0], to: [113.2, 23.1], label: "印度洋与南海航线", sea: true },
-          { from: [119.0, 31.5], to: [135.8, 35.0], label: "东海航线", sea: true }
+          { from: [58.0, 36.0], to: [116.4, 39.9], label: "伊利汗国与欧亚陆路", sea: false, count: 3200000 },
+          { from: [55.0, 24.0], to: [113.2, 23.1], label: "印度洋与南海航线", sea: true, count: 2800000 },
+          { from: [119.0, 31.5], to: [135.8, 35.0], label: "东海航线", sea: true, count: 1500000 }
         ],
         nodeIds: ["ext_enin_japan", "ext_rashid_ibn"]
       },
@@ -357,9 +380,9 @@
           { name: "东亚密集定居带", coords: [114.0, 31.5], r: 105, intensity: 0.98 }
         ],
         routes: [
-          { from: [80.0, 56.0], to: [122.0, 53.0], label: "西伯利亚与黑龙江勘测线", sea: false },
-          { from: [-9.0, 38.7], to: [113.5, 22.2], label: "大航海与沿海贸易航线", sea: true },
-          { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "跨大西洋航线", sea: true }
+          { from: [80.0, 56.0], to: [122.0, 53.0], label: "西伯利亚与黑龙江勘测线", sea: false, count: 3000000 },
+          { from: [-9.0, 38.7], to: [113.5, 22.2], label: "大航海与沿海贸易航线", sea: true, count: 4500000 },
+          { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "跨大西洋航线", sea: true, count: 12000000 }
         ],
         nodeIds: ["ext_russia_nerchinsk", "ext_european_maritime"]
       },
@@ -376,8 +399,8 @@
           { name: "西非与东非人口集聚区", coords: [8.0, 10.0], r: 82, intensity: 0.82 }
         ],
         routes: [
-          { from: [10.0, 48.0], to: [-92.0, 38.0], label: "跨大西洋现代流动", sea: true },
-          { from: [114.0, 31.0], to: [-118.0, 34.0], label: "跨太平洋现代流动", sea: true }
+          { from: [10.0, 48.0], to: [-92.0, 38.0], label: "跨大西洋现代流动", sea: true, count: 22000000 },
+          { from: [114.0, 31.0], to: [-118.0, 34.0], label: "跨太平洋现代流动", sea: true, count: 18000000 }
         ],
         nodeIds: ["modern_global"]
       }
@@ -406,13 +429,27 @@
       "#0284c7", "#9333ea", "#e11d48", "#16a34a"
     ];
 
+    // 优先按实体自身名称独立算色，避免同归属区域连成一片
     function getEntityColor(props, idx) {
-      const key = String((props && (props.PART_OF || props.part_of || props.NAME || props.name)) || idx);
+      const key = String((props && (props.NAME || props.name || props.PART_OF || props.part_of)) || idx);
       let hash = 0;
       for (let i = 0; i < key.length; i++) {
         hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
       }
       return PALETTE[hash % PALETTE.length];
+    }
+
+    // 迁徙小人换算规则：500万以下（含）统一算 1 个小人
+    function getWalkerCount(population) {
+      const n = Number(population) || 0;
+      if (n <= 5_000_000) return 1;
+      return Math.ceil(n / 5_000_000);
+    }
+
+    function formatPop(population) {
+      const n = Number(population) || 0;
+      if (n >= 10_000) return `${Math.round(n / 10_000)} 万`;
+      return `${n.toLocaleString()} 人`;
     }
 
     const layers = { histMap: true, pop: true, routes: true, nodes: true };
@@ -432,6 +469,7 @@
     const gHist = svg.append("g");
     const gPop = svg.append("g");
     const gRoutes = svg.append("g");
+    const gWalkers = svg.append("g");
     const gNodes = svg.append("g");
 
     const tooltip = d3.select("#tooltip");
@@ -500,7 +538,7 @@
         timer = setInterval(() => {
           const next = (currentEraIdx + 1) % ERAS.length;
           setEra(next);
-        }, 2000);
+        }, 2500);
       }
     });
 
@@ -573,8 +611,8 @@
         .attr("fill", (d, i) => getEntityColor(d.properties, i))
         .attr("fill-opacity", 0.34)
         .attr("stroke", (d, i) => getEntityColor(d.properties, i))
-        .attr("stroke-opacity", 0.85)
-        .attr("stroke-width", 0.8)
+        .attr("stroke-opacity", 0.9)
+        .attr("stroke-width", 0.9)
         .style("cursor", "pointer")
         .on("mousemove", (evt, d) => {
           const p = d.properties || {};
@@ -620,30 +658,82 @@
         })
         .on("mouseleave", hideTip);
 
+      // 迁徙弧线与小人图标
       gRoutes.style("display", layers.routes ? null : "none");
+      gWalkers.style("display", layers.routes ? null : "none");
+
       const routePaths = era.routes.map((r, i) => {
         const p1 = projection(r.from);
         const p2 = projection(r.to);
         if (!p1 || !p2) return null;
         const mx = (p1[0] + p2[0]) / 2;
         const my = (p1[1] + p2[1]) / 2 - Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 0.16;
-        return { ...r, id: `route_${currentEraIdx}_${i}`, d: `M${p1[0]},${p1[1]} Q${mx},${my} ${p2[0]},${p2[1]}` };
+        const walkers = getWalkerCount(r.count);
+        return {
+          ...r,
+          walkers,
+          id: `route_${currentEraIdx}_${i}`,
+          d: `M${p1[0]},${p1[1]} Q${mx},${my} ${p2[0]},${p2[1]}`
+        };
       }).filter(Boolean);
 
       gRoutes.selectAll("path.route")
         .data(routePaths, d => d.id)
         .join("path")
         .attr("class", "route")
+        .attr("id", d => d.id)
         .attr("d", d => d.d)
         .attr("fill", "none")
         .attr("stroke", d => d.sea ? "#38bdf8" : "#a78bfa")
         .attr("stroke-width", 1.8)
         .attr("stroke-dasharray", d => d.sea ? "5,4" : null)
-        .attr("opacity", 0.85)
+        .attr("opacity", 0.78)
         .on("mousemove", (evt, d) => {
-          showTip(evt, `<strong>${d.label}</strong><br/>类型：${d.sea ? "跨海/沿海航线" : "陆路/绿洲/草原通道"}`);
+          showTip(
+            evt,
+            `<strong>${d.label}</strong><br/>类型：${d.sea ? "跨海/沿海航线" : "陆路/绿洲/草原通道"}<br/>估算规模：约 ${formatPop(d.count)}（${d.walkers} 个小人）`
+          );
         })
         .on("mouseleave", hideTip);
+
+      // 重绘小人（沿着对应弧线平滑移动）
+      gWalkers.selectAll("*").remove();
+      routePaths.forEach(r => {
+        const dur = r.sea ? 7 : 6;
+        for (let k = 0; k < r.walkers; k++) {
+          const beginOffset = -(k * (dur / r.walkers)).toFixed(2);
+          const g = gWalkers.append("g")
+            .style("cursor", "pointer")
+            .on("mousemove", evt => {
+              showTip(
+                evt,
+                `<strong>${r.label}</strong><br/>估算规模：约 ${formatPop(r.count)}<br/>图示：${r.walkers} 个小人（≤ 500万算 1 个）`
+              );
+            })
+            .on("mouseleave", hideTip);
+
+          g.append("circle")
+            .attr("cx", 0)
+            .attr("cy", -5)
+            .attr("r", 2.5)
+            .attr("fill", "#fef08a");
+
+          g.append("path")
+            .attr("d", "M-3.4,0.5 C-3.4,-1.5 3.4,-1.5 3.4,0.5 L2.6,4.8 L-2.6,4.8 Z")
+            .attr("fill", r.sea ? "#38bdf8" : "#facc15")
+            .attr("stroke", "#0f172a")
+            .attr("stroke-width", 0.6);
+
+          const anim = document.createElementNS("http://www.w3.org/2000/svg", "animateMotion");
+          anim.setAttribute("dur", `${dur}s`);
+          anim.setAttribute("repeatCount", "indefinite");
+          anim.setAttribute("begin", `${beginOffset}s`);
+          const mpath = document.createElementNS("http://www.w3.org/2000/svg", "mpath");
+          mpath.setAttribute("href", `#${r.id}`);
+          anim.appendChild(mpath);
+          g.node().appendChild(anim);
+        }
+      });
 
       gNodes.style("display", layers.nodes ? null : "none");
       const activeNodes = era.nodeIds.map(id => {
