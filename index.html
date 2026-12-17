@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>人类迁徙与外部视角历史看板</title>
+  <title>全球历史迁徙与外部视角时序看板</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
   <style>
@@ -30,13 +30,15 @@
     .title-group {
       display: flex;
       align-items: baseline;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
     .title-group h1 {
       font-size: 15px;
       font-weight: 600;
       letter-spacing: 0.3px;
       color: #f8fafc;
+      white-space: nowrap;
     }
     .era-badge {
       font-size: 12px;
@@ -45,23 +47,27 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
       padding: 2px 8px;
       border-radius: 999px;
+      white-space: nowrap;
     }
     .map-status {
       font-size: 11px;
       color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
-    .layer-btn {
+    .layer-btn, .step-btn {
       background: #1e293b;
       color: #cbd5e1;
       border: 1px solid #334155;
       border-radius: 6px;
-      padding: 4px 10px;
+      padding: 4px 9px;
       font-size: 12px;
       cursor: pointer;
     }
@@ -70,10 +76,11 @@
       color: #fff;
       border-color: #0ea5e9;
     }
+    .step-btn:hover { border-color: #38bdf8; color: #f8fafc; }
     .main-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 360px;
       min-height: 0;
     }
     .map-panel {
@@ -86,11 +93,37 @@
       height: 100%;
       display: block;
     }
+    .story-bar {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: 72%;
+      z-index: 10;
+    }
+    .story-pill {
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .story-pill.active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #f59e0b;
+      color: #fde68a;
+      font-weight: 600;
+    }
     .legend-bar {
       position: absolute;
       left: 16px;
       bottom: 14px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid #24324a;
       border-radius: 6px;
       padding: 6px 10px;
@@ -111,7 +144,7 @@
       border-radius: 6px;
       font-size: 12px;
       line-height: 1.45;
-      max-width: 300px;
+      max-width: 310px;
       opacity: 0;
       transition: opacity 0.12s ease;
       z-index: 30;
@@ -119,11 +152,11 @@
     aside {
       background: #111827;
       border-left: 1px solid #1f2937;
-      padding: 16px;
+      padding: 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .card {
       background: #0f172a;
@@ -132,39 +165,47 @@
       padding: 12px;
     }
     .card h2 {
-      font-size: 13px;
+      font-size: 12px;
       color: #94a3b8;
       margin-bottom: 8px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .card p {
       font-size: 13px;
       line-height: 1.6;
       color: #e2e8f0;
     }
-    .event-item {
+    .milestone-item {
       padding: 9px 10px;
       border-radius: 6px;
       background: #162032;
       border: 1px solid #24324a;
       margin-bottom: 8px;
       cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .event-item:last-child { margin-bottom: 0; }
-    .event-item:hover { border-color: #38bdf8; }
-    .event-meta {
+    .milestone-item:last-child { margin-bottom: 0; }
+    .milestone-item:hover { border-color: #38bdf8; }
+    .milestone-item.active {
+      background: #1e293b;
+      border-color: #f59e0b;
+    }
+    .milestone-meta {
       font-size: 11px;
       color: #f59e0b;
       margin-bottom: 3px;
     }
-    .event-title {
+    .milestone-title {
       font-size: 13px;
       font-weight: 600;
       color: #f8fafc;
       margin-bottom: 4px;
     }
-    .event-desc {
+    .milestone-desc {
       font-size: 12px;
       color: #cbd5e1;
       line-height: 1.45;
@@ -175,7 +216,7 @@
       padding: 10px 18px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .play-btn {
       background: #0284c7;
@@ -205,7 +246,7 @@
       color: #94a3b8;
     }
     @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; }
+      .main-grid { grid-template-columns: 1fr; grid-template-rows: 56vh 1fr; }
       aside { border-left: none; border-top: 1px solid #1f2937; }
     }
   </style>
@@ -213,36 +254,39 @@
 <body>
   <header>
     <div class="title-group">
-      <h1>人类迁徙与外部视角历史看板</h1>
+      <h1>全球历史迁徙与外部视角时序看板</h1>
       <span class="era-badge" id="eraBadge">加载中...</span>
       <span class="map-status" id="mapStatus"></span>
     </div>
     <div class="controls">
-      <button class="layer-btn active" data-layer="histMap">历史版图与外部视角分区</button>
-      <button class="layer-btn active" data-layer="pop">人口分布亮度</button>
-      <button class="layer-btn active" data-layer="routes">连续迁徙小人与弧线</button>
-      <button class="layer-btn active" data-layer="nodes">观察与外部视角节点</button>
+      <button class="step-btn" id="prevStepBtn" title="上一阶段 (←)">← 上一步</button>
+      <button class="step-btn" id="nextStepBtn" title="下一阶段 (→)">下一步 →</button>
+      <button class="layer-btn active" data-layer="histMap">历史版图与残影</button>
+      <button class="layer-btn active" data-layer="pop">人口亮度</button>
+      <button class="layer-btn active" data-layer="routes">迁徙小人与轨迹</button>
+      <button class="layer-btn active" data-layer="nodes">观察节点</button>
     </div>
   </header>
 
   <div class="main-grid">
     <div class="map-panel">
+      <div class="story-bar" id="storyBar"></div>
       <svg id="map"></svg>
       <div class="legend-bar">
         <svg width="14" height="16" viewBox="-6 -9 12 18">
           <circle cx="0" cy="-5" r="2.6" fill="#fef08a"></circle>
           <path d="M-3.5,0.5 C-3.5,-1.5 3.5,-1.5 3.5,0.5 L2.8,5 L-2.8,5 Z" fill="#facc15"></path>
         </svg>
-        <span>1 个小人 = ≤ 500万（超 500万 每 500万 +1）｜亮色为当前阶段，淡色为前期累积轨迹</span>
+        <span>1 个小人 = ≤ 500万（超 500万 每 500万 +1）｜亮色为当前，淡色为累积｜虚线为上期版图残影</span>
       </div>
     </div>
     <aside>
       <div class="card">
-        <h2>当前阶段简报</h2>
+        <h2><span>当前阶段简报</span><span id="storyTag" style="color:#f59e0b;font-size:11px;text-transform:none;"></span></h2>
         <p id="eraSummary"></p>
       </div>
       <div class="card">
-        <h2>外部视角与关键节点</h2>
+        <h2><span>时序里程碑与外部视角</span><span style="font-size:11px;color:#64748b;text-transform:none;">点击定位</span></h2>
         <div id="eventList"></div>
       </div>
     </aside>
@@ -259,52 +303,34 @@
   <div class="tooltip" id="tooltip"></div>
 
   <script>
-    // 外部视角对东亚的内部地理区分（非中国本土自称）
-    const EXT_EAST_ASIA_ZONES = [
-      {
-        name: "Khitai（契丹/华北，波斯《史集》与蒙古视角）",
-        eraMin: 5,
-        color: "#f59e0b",
-        coords: [[102, 42], [123, 42], [122, 33], [104, 33], [102, 42]]
-      },
-      {
-        name: "Manzi（蛮子/江南与东南港湾，波斯/阿拉伯与游记视角）",
-        eraMin: 6,
-        color: "#38bdf8",
-        coords: [[105, 33], [122, 33], [120, 22], [106, 22], [105, 33]]
-      },
-      {
-        name: "日本视角：东海航线与江南/半岛节点",
-        eraMin: 6,
-        color: "#34d399",
-        coords: [[119, 36], [136, 36], [135, 29], [119, 29], [119, 36]]
-      },
-      {
-        name: "沙俄档案：黑龙江与北亚接触带",
-        eraMin: 7,
-        color: "#a78bfa",
-        coords: [[110, 56], [138, 56], [136, 44], [112, 44], [110, 56]]
-      }
+    // 借鉴 jiangshan-map 的“故事线/旅程切换”模式：筛选或高亮不同全球线索
+    const STORYLINES = [
+      { id: "all", name: "全球全景时序" },
+      { id: "out_of_africa", name: "非洲出发 → 欧亚/萨胡尔/美洲" },
+      { id: "internal_continents", name: "欧/非/美/澳各大洲内部扩散" },
+      { id: "external_east_asia", name: "东亚外部视角（非本土记录）" }
     ];
 
-    // 连续迁徙链条（含洲际与欧/非/美/澳内部扩散，后续阶段累积保留）
+    // 连续迁徙链条（后续阶段累积保留，并补齐欧/非/美/澳内部迁徙）
     const ERAS = [
       {
         label: "约 7万年前 · 非洲出发与推进红海",
         histYear: "bc10000",
+        tracks: ["out_of_africa"],
         summary: "早期智人主干从东非高地/裂谷出发向红海门户推进；历史版图参考远古时期（bc10000）底图。",
         popSpots: [
           { name: "东非高地与裂谷带", coords: [37.5, 4.5], r: 75, intensity: 0.85 },
           { name: "南部非洲沿海", coords: [24.0, -31.0], r: 55, intensity: 0.45 }
         ],
         routes: [
-          { from: [37.5, 4.5], to: [43.5, 13.0], label: "东非 → 红海门户", sea: false, count: 100000 }
+          { from: [37.5, 4.5], to: [43.5, 13.0], label: "东非 → 红海门户", sea: false, count: 100000, track: "out_of_africa" }
         ],
         nodeIds: ["east_africa"]
       },
       {
         label: "约 6万 - 5万年前 · 经红海入西亚并沿南亚扩散",
         histYear: "bc10000",
+        tracks: ["out_of_africa"],
         summary: "接续红海门户进入西亚（黎凡特/两河一带）发生古人类混合，并由此沿南亚沿海继续向东推进。",
         popSpots: [
           { name: "东非与红海沿岸", coords: [39.5, 9.0], r: 70, intensity: 0.65 },
@@ -312,14 +338,15 @@
           { name: "南亚与巽他陆架沿海", coords: [85.0, 14.0], r: 85, intensity: 0.6 }
         ],
         routes: [
-          { from: [43.5, 13.0], to: [44.0, 29.0], label: "红海门户 → 西亚接触带", sea: false, count: 200000 },
-          { from: [44.0, 29.0], to: [85.0, 14.0], label: "西亚 → 南亚沿海扩散", sea: false, count: 150000 }
+          { from: [43.5, 13.0], to: [44.0, 29.0], label: "红海门户 → 西亚接触带", sea: false, count: 200000, track: "out_of_africa" },
+          { from: [44.0, 29.0], to: [85.0, 14.0], label: "西亚 → 南亚沿海扩散", sea: false, count: 150000, track: "out_of_africa" }
         ],
         nodeIds: ["east_africa", "levant_contact"]
       },
       {
-        label: "约 4.5万 - 3.5万年前 · 自西亚分赴欧洲、东亚与萨胡尔及澳洲内部",
+        label: "约 4.5万 - 3.5万年前 · 自西亚分赴欧亚与萨胡尔/澳洲内部",
         histYear: "bc10000",
+        tracks: ["out_of_africa", "internal_continents"],
         summary: "从西亚出发继续向西进入欧洲、向东进入东亚，并由东南亚跨海抵达萨胡尔，随后在澳洲沿海向南延伸。",
         popSpots: [
           { name: "萨胡尔大陆沿海", coords: [135.0, -22.0], r: 75, intensity: 0.5 },
@@ -327,17 +354,18 @@
           { name: "东亚中纬度河谷与沿海", coords: [114.0, 32.0], r: 85, intensity: 0.65 }
         ],
         routes: [
-          { from: [44.0, 29.0], to: [16.0, 44.0], label: "西亚 → 欧洲", sea: false, count: 300000 },
-          { from: [44.0, 29.0], to: [114.0, 32.0], label: "西亚 → 东亚", sea: false, count: 350000 },
-          { from: [104.0, 3.0], to: [135.0, -12.0], label: "东南亚 → 萨胡尔北端", sea: true, count: 80000 },
-          { from: [135.0, -12.0], to: [149.0, -34.0], label: "澳洲北端 → 东南部海岸", sea: false, count: 100000 },
-          { from: [135.0, -12.0], to: [116.0, -32.0], label: "澳洲北端 → 西南部海岸", sea: false, count: 80000 }
+          { from: [44.0, 29.0], to: [16.0, 44.0], label: "西亚 → 欧洲", sea: false, count: 300000, track: "out_of_africa" },
+          { from: [44.0, 29.0], to: [114.0, 32.0], label: "西亚 → 东亚", sea: false, count: 350000, track: "out_of_africa" },
+          { from: [104.0, 3.0], to: [135.0, -12.0], label: "东南亚 → 萨胡尔北端", sea: true, count: 80000, track: "out_of_africa" },
+          { from: [135.0, -12.0], to: [149.0, -34.0], label: "澳洲北端 → 东南部海岸", sea: false, count: 100000, track: "internal_continents" },
+          { from: [135.0, -12.0], to: [116.0, -32.0], label: "澳洲北端 → 西南部海岸", sea: false, count: 80000, track: "internal_continents" }
         ],
         nodeIds: ["sahul_crossing", "europe_paleo"]
       },
       {
         label: "约 2万 - 1.5万年前 · 经白令入美洲及美洲内部扩散",
         histYear: "bc10000",
+        tracks: ["out_of_africa", "internal_continents"],
         summary: "接续东亚向白令陆桥推进并进入北美，随后在美洲内部向东海岸、中美洲、安第斯与亚马逊扩散。",
         popSpots: [
           { name: "白令与阿拉斯加边缘", coords: [-155.0, 62.0], r: 55, intensity: 0.4 },
@@ -345,19 +373,20 @@
           { name: "安第斯与南美沿海", coords: [-72.0, -14.0], r: 70, intensity: 0.45 }
         ],
         routes: [
-          { from: [114.0, 32.0], to: [165.0, 62.0], label: "东亚 → 白令门户", sea: false, count: 150000 },
-          { from: [165.0, 62.0], to: [-155.0, 62.0], label: "白令陆桥 → 北美", sea: false, count: 120000 },
-          { from: [-155.0, 62.0], to: [-105.0, 39.0], label: "阿拉斯加/西北 → 北美内陆", sea: false, count: 180000 },
-          { from: [-105.0, 39.0], to: [-76.0, 39.0], label: "北美内陆 → 大西洋沿岸", sea: false, count: 250000 },
-          { from: [-105.0, 39.0], to: [-96.0, 19.0], label: "北美 → 中美洲农业核心区", sea: false, count: 400000 },
-          { from: [-96.0, 19.0], to: [-72.0, -14.0], label: "中美 → 安第斯山脉", sea: false, count: 180000 },
-          { from: [-72.0, -14.0], to: [-60.0, -4.0], label: "安第斯 → 亚马逊流域", sea: false, count: 200000 }
+          { from: [114.0, 32.0], to: [165.0, 62.0], label: "东亚 → 白令门户", sea: false, count: 150000, track: "out_of_africa" },
+          { from: [165.0, 62.0], to: [-155.0, 62.0], label: "白令陆桥 → 北美", sea: false, count: 120000, track: "out_of_africa" },
+          { from: [-155.0, 62.0], to: [-105.0, 39.0], label: "阿拉斯加/西北 → 北美内陆", sea: false, count: 180000, track: "internal_continents" },
+          { from: [-105.0, 39.0], to: [-76.0, 39.0], label: "北美内陆 → 大西洋沿岸", sea: false, count: 250000, track: "internal_continents" },
+          { from: [-105.0, 39.0], to: [-96.0, 19.0], label: "北美 → 中美洲农业核心区", sea: false, count: 400000, track: "internal_continents" },
+          { from: [-96.0, 19.0], to: [-72.0, -14.0], label: "中美 → 安第斯山脉", sea: false, count: 180000, track: "internal_continents" },
+          { from: [-72.0, -14.0], to: [-60.0, -4.0], label: "安第斯 → 亚马逊流域", sea: false, count: 200000, track: "internal_continents" }
         ],
         nodeIds: ["beringia_americas"]
       },
       {
         label: "约前 3500 - 前 500 年 · 古典版图、非洲内部与早期外部称谓",
         histYear: "bc500",
+        tracks: ["internal_continents", "external_east_asia"],
         summary: "加载约前 500 年历史版图；非洲内部由西非/中非向东非与南部扩散（班图迁徙），两河与尼罗河、西亚与印度河建立交流；外部文献开始记录 Cīna / Seres。",
         popSpots: [
           { name: "美索不达米亚两河流域", coords: [44.4, 33.3], r: 75, intensity: 0.9 },
@@ -366,17 +395,18 @@
           { name: "黄河与长江冲积平原", coords: [114.5, 33.5], r: 95, intensity: 0.88 }
         ],
         routes: [
-          { from: [11.5, 5.0], to: [32.0, 1.0], label: "西非/中非 → 东非大湖区（班图迁徙）", sea: false, count: 1200000 },
-          { from: [32.0, 1.0], to: [28.0, -26.0], label: "东非 → 南部非洲扩散", sea: false, count: 1000000 },
-          { from: [44.4, 33.3], to: [31.2, 29.8], label: "两河 ↔ 尼罗河交流", sea: false, count: 1200000 },
-          { from: [44.4, 33.3], to: [78.0, 26.5], label: "西亚 → 印度河定居带", sea: false, count: 900000 }
+          { from: [11.5, 5.0], to: [32.0, 1.0], label: "西非/中非 → 东非大湖区（班图迁徙）", sea: false, count: 1200000, track: "internal_continents" },
+          { from: [32.0, 1.0], to: [28.0, -26.0], label: "东非 → 南部非洲扩散", sea: false, count: 1000000, track: "internal_continents" },
+          { from: [44.4, 33.3], to: [31.2, 29.8], label: "两河 ↔ 尼罗河交流", sea: false, count: 1200000, track: "out_of_africa" },
+          { from: [44.4, 33.3], to: [78.0, 26.5], label: "西亚 → 印度河定居带", sea: false, count: 900000, track: "out_of_africa" }
         ],
         nodeIds: ["mesopotamia_nile", "ext_cina_seres"]
       },
       {
         label: "公元 3 - 8 世纪 · 欧洲北欧向罗马、伊朗中亚与外部记录",
         histYear: "200",
-        summary: "加载公元 200 年前后历史版图；欧洲内部北欧（挪威/丹麦一带）向日耳曼、不列颠及罗马地中海推进；中亚与伊朗商路活跃；外部视角开始区分 Khitai 与东亚绿洲/草原接触。",
+        tracks: ["internal_continents", "external_east_asia"],
+        summary: "加载公元 200 年前后历史版图；欧洲内部北欧（挪威/丹麦一带）向日耳曼、不列颠及罗马地中海推进；中亚与伊朗商路活跃；外部文书记录东亚。",
         popSpots: [
           { name: "地中海与意大利/高卢", coords: [12.0, 42.0], r: 85, intensity: 0.85 },
           { name: "伊朗高原与河中绿洲", coords: [56.0, 35.0], r: 75, intensity: 0.8 },
@@ -384,18 +414,19 @@
           { name: "东亚平原与河西绿洲", coords: [113.5, 33.0], r: 95, intensity: 0.9 }
         ],
         routes: [
-          { from: [10.0, 60.0], to: [10.5, 55.5], label: "北欧（挪威/丹麦）南下日耳曼走廊", sea: false, count: 400000 },
-          { from: [10.5, 55.5], to: [12.5, 41.9], label: "北欧/日耳曼 → 罗马地中海", sea: false, count: 800000 },
-          { from: [10.5, 55.5], to: [-1.5, 52.5], label: "丹麦/北欧 → 不列颠群岛", sea: true, count: 350000 },
-          { from: [108.9, 34.3], to: [66.9, 39.7], label: "东亚绿洲 → 中亚粟特商路", sea: false, count: 2500000 },
-          { from: [66.9, 39.7], to: [52.0, 35.0], label: "中亚 → 伊朗高原与怛罗斯通道", sea: false, count: 1800000 }
+          { from: [10.0, 60.0], to: [10.5, 55.5], label: "北欧（挪威/丹麦）南下日耳曼走廊", sea: false, count: 400000, track: "internal_continents" },
+          { from: [10.5, 55.5], to: [12.5, 41.9], label: "北欧/日耳曼 → 罗马地中海", sea: false, count: 800000, track: "internal_continents" },
+          { from: [10.5, 55.5], to: [-1.5, 52.5], label: "丹麦/北欧 → 不列颠群岛", sea: true, count: 350000, track: "internal_continents" },
+          { from: [108.9, 34.3], to: [66.9, 39.7], label: "东亚绿洲 → 中亚粟特商路", sea: false, count: 2500000, track: "external_east_asia" },
+          { from: [66.9, 39.7], to: [52.0, 35.0], label: "中亚 → 伊朗高原与怛罗斯通道", sea: false, count: 1800000, track: "external_east_asia" }
         ],
         nodeIds: ["ext_sogdian_turkic", "ext_talas_persia"]
       },
       {
         label: "9 - 14 世纪 · 中世纪版图、日本/伊朗/印度与游记",
         histYear: "1300",
-        summary: "加载公元 1300 年前后历史版图；伊朗/伊利汗国、印度洋—南海航线与东海航线连接；外部记录区分 Khitai（华北/草原）与 Manzi（江南/港湾）及日本航路。",
+        tracks: ["external_east_asia"],
+        summary: "加载公元 1300 年前后历史版图；伊朗/伊利汗国、印度洋—南海航线与东海航线连接；日本僧侣日记、波斯《史集》与游记从外部记录东亚。",
         popSpots: [
           { name: "西欧与地中海沿岸", coords: [8.0, 45.0], r: 85, intensity: 0.82 },
           { name: "中东与印度洋沿岸", coords: [55.0, 25.0], r: 80, intensity: 0.82 },
@@ -403,15 +434,16 @@
           { name: "东亚与日本列岛定居带", coords: [116.0, 32.0], r: 98, intensity: 0.94 }
         ],
         routes: [
-          { from: [58.0, 36.0], to: [116.4, 39.9], label: "伊朗/伊利汗国 ↔ Khitai 陆路", sea: false, count: 3200000 },
-          { from: [55.0, 24.0], to: [113.2, 23.1], label: "波斯湾/印度洋 → 南海/Manzi 航线", sea: true, count: 2800000 },
-          { from: [119.0, 31.5], to: [135.8, 35.0], label: "东海 → 日本列岛航线", sea: true, count: 1500000 }
+          { from: [58.0, 36.0], to: [116.4, 39.9], label: "伊朗/伊利汗国 ↔ 欧亚陆路", sea: false, count: 3200000, track: "external_east_asia" },
+          { from: [55.0, 24.0], to: [113.2, 23.1], label: "波斯湾/印度洋 → 南海航线", sea: true, count: 2800000, track: "external_east_asia" },
+          { from: [119.0, 31.5], to: [135.8, 35.0], label: "东海 → 日本列岛航线", sea: true, count: 1500000, track: "external_east_asia" }
         ],
         nodeIds: ["ext_enin_japan", "ext_rashid_ibn"]
       },
       {
         label: "16 - 19 世纪 · 近代早期版图与外部档案",
         histYear: "1800",
+        tracks: ["external_east_asia", "out_of_africa"],
         summary: "加载 1800 年前后历史版图；沙俄西伯利亚与黑龙江北疆推进延伸，欧洲与印度洋/南海/跨大西洋航线展开跨洋流动。",
         popSpots: [
           { name: "欧洲与大西洋沿岸", coords: [4.0, 48.0], r: 90, intensity: 0.9 },
@@ -420,15 +452,16 @@
           { name: "东亚密集定居带", coords: [114.0, 31.5], r: 105, intensity: 0.98 }
         ],
         routes: [
-          { from: [80.0, 56.0], to: [122.0, 53.0], label: "西伯利亚 → 黑龙江北疆推进", sea: false, count: 3000000 },
-          { from: [-9.0, 38.7], to: [113.5, 22.2], label: "欧洲 → 印度洋与东亚沿海航线", sea: true, count: 4500000 },
-          { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "欧洲 → 美洲跨大西洋航线", sea: true, count: 12000000 }
+          { from: [80.0, 56.0], to: [122.0, 53.0], label: "西伯利亚 → 黑龙江北疆推进", sea: false, count: 3000000, track: "external_east_asia" },
+          { from: [-9.0, 38.7], to: [113.5, 22.2], label: "欧洲 → 印度洋与东亚沿海航线", sea: true, count: 4500000, track: "external_east_asia" },
+          { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "欧洲 → 美洲跨大西洋航线", sea: true, count: 12000000, track: "out_of_africa" }
         ],
         nodeIds: ["ext_russia_nerchinsk", "ext_european_maritime"]
       },
       {
         label: "20 - 21 世纪 · 现代全球人口与都市网络",
         histYear: "1994",
+        tracks: ["out_of_africa", "internal_continents"],
         summary: "加载晚近历史底图（1994）；在历史迁徙与航线累积之上，形成跨大西洋与跨太平洋的现代大规模人口流动。",
         popSpots: [
           { name: "东亚都市群", coords: [114.0, 31.0], r: 108, intensity: 1.0 },
@@ -439,8 +472,8 @@
           { name: "西非与东非人口集聚区", coords: [8.0, 10.0], r: 82, intensity: 0.82 }
         ],
         routes: [
-          { from: [10.0, 48.0], to: [-92.0, 38.0], label: "欧洲 ↔ 北美现代跨大西洋流动", sea: true, count: 22000000 },
-          { from: [114.0, 31.0], to: [-118.0, 34.0], label: "东亚 ↔ 北美现代跨太平洋流动", sea: true, count: 18000000 }
+          { from: [10.0, 48.0], to: [-92.0, 38.0], label: "欧洲 ↔ 北美现代跨大西洋流动", sea: true, count: 22000000, track: "out_of_africa" },
+          { from: [114.0, 31.0], to: [-118.0, 34.0], label: "东亚 ↔ 北美现代跨太平洋流动", sea: true, count: 18000000, track: "out_of_africa" }
         ],
         nodeIds: ["modern_global"]
       }
@@ -490,14 +523,16 @@
       return `${n.toLocaleString()} 人`;
     }
 
-    function getCumulativeRoutes(eraIdx) {
+    function getCumulativeRoutes(eraIdx, activeStory) {
       const list = [];
       for (let e = 0; e <= eraIdx; e++) {
         const era = ERAS[e];
         const isCurrent = e === eraIdx;
         (era.routes || []).forEach((r, rIdx) => {
+          const matchesStory = activeStory === "all" || r.track === activeStory;
           list.push({
             ...r,
+            matchesStory,
             eraLabel: era.label.split("·")[0].trim(),
             isCurrent,
             id: `route_e${e}_r${rIdx}`
@@ -510,6 +545,8 @@
     const layers = { histMap: true, pop: true, routes: true, nodes: true };
     const histGeoCache = new Map();
     let currentEraIdx = 0;
+    let activeStory = "all";
+    let activeNodeId = null;
     let timer = null;
     let worldLand = null;
 
@@ -521,8 +558,8 @@
 
     const defs = svg.append("defs");
     const gLand = svg.append("g");
+    const gGhostHist = svg.append("g");
     const gHist = svg.append("g");
-    const gExtZones = svg.append("g");
     const gPop = svg.append("g");
     const gRoutes = svg.append("g");
     const gWalkers = svg.append("g");
@@ -562,6 +599,22 @@
       return null;
     }
 
+    // 故事线按钮（借鉴 jiangshan-map 模式切换）
+    const storyBar = document.getElementById("storyBar");
+    STORYLINES.forEach(st => {
+      const btn = document.createElement("button");
+      btn.className = "story-pill" + (st.id === activeStory ? " active" : "");
+      btn.textContent = st.name;
+      btn.onclick = () => {
+        activeStory = st.id;
+        document.querySelectorAll(".story-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("storyTag").textContent = st.id === "all" ? "" : st.name;
+        render();
+      };
+      storyBar.appendChild(btn);
+    });
+
     const ticksEl = document.getElementById("ticks");
     ERAS.forEach((era, idx) => {
       const span = document.createElement("span");
@@ -583,6 +636,17 @@
     const slider = document.getElementById("timeSlider");
     slider.addEventListener("input", e => setEra(+e.target.value));
 
+    document.getElementById("prevStepBtn").addEventListener("click", () => {
+      setEra((currentEraIdx - 1 + ERAS.length) % ERAS.length);
+    });
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      setEra((currentEraIdx + 1) % ERAS.length);
+    });
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") setEra((currentEraIdx - 1 + ERAS.length) % ERAS.length);
+      if (e.key === "ArrowRight") setEra((currentEraIdx + 1) % ERAS.length);
+    });
+
     const playBtn = document.getElementById("playBtn");
     playBtn.addEventListener("click", () => {
       if (timer) {
@@ -602,6 +666,9 @@
       currentEraIdx = idx;
       slider.value = idx;
       const era = ERAS[idx];
+      const prevEra = idx > 0 ? ERAS[idx - 1] : null;
+      activeNodeId = era.nodeIds[0] || null;
+
       document.getElementById("eraBadge").textContent = era.label;
       document.getElementById("eraSummary").textContent = era.summary;
 
@@ -611,16 +678,20 @@
         const n = NODES[id];
         if (!n) return;
         const div = document.createElement("div");
-        div.className = "event-item";
+        div.className = "milestone-item" + (id === activeNodeId ? " active" : "");
         div.innerHTML = `
-          <div class="event-meta">${n.time} · ${n.source}</div>
-          <div class="event-title">${n.title}</div>
-          <div class="event-desc">${n.desc}</div>
+          <div class="milestone-meta">${n.time} · ${n.source}</div>
+          <div class="milestone-title">${n.title}</div>
+          <div class="milestone-desc">${n.desc}</div>
         `;
         div.onclick = () => {
+          activeNodeId = id;
+          document.querySelectorAll(".milestone-item").forEach(el => el.classList.remove("active"));
+          div.classList.add("active");
+          render();
           gNodes.selectAll("circle.pulse-ring")
             .filter(d => d && d.id === id)
-            .transition().duration(250).attr("r", 16)
+            .transition().duration(250).attr("r", 17)
             .transition().duration(250).attr("r", 8);
         };
         listEl.appendChild(div);
@@ -628,9 +699,12 @@
 
       statusEl.textContent = `正在加载历史底图 (${era.histYear})...`;
       await loadHistGeo(era.histYear);
+      if (prevEra && prevEra.histYear !== era.histYear) {
+        await loadHistGeo(prevEra.histYear);
+      }
       const cached = histGeoCache.get(era.histYear);
       statusEl.textContent = cached
-        ? `历史版图切片: ${era.histYear} (${cached.features.length} 个区域)`
+        ? `历史版图: ${era.histYear} (${cached.features.length} 区)${prevEra && prevEra.histYear !== era.histYear ? ` · 上期残影: ${prevEra.histYear}` : ""}`
         : `历史底图 (${era.histYear}) 暂不可达，显示自然地理底图`;
       render();
     }
@@ -654,11 +728,25 @@
       }
 
       const era = ERAS[currentEraIdx];
+      const prevEra = currentEraIdx > 0 ? ERAS[currentEraIdx - 1] : null;
       const histData = histGeoCache.get(era.histYear);
+      const ghostData = (prevEra && prevEra.histYear !== era.histYear) ? histGeoCache.get(prevEra.histYear) : null;
 
+      // 上期历史版图残影（借鉴 jiangshan-map 边界对比思路）
+      gGhostHist.style("display", layers.histMap ? null : "none");
+      const ghostFeatures = (ghostData && Array.isArray(ghostData.features)) ? ghostData.features : [];
+      gGhostHist.selectAll("path.ghost-entity")
+        .data(ghostFeatures, (d, i) => `ghost_${prevEra.histYear}_${i}`)
+        .join("path")
+        .attr("class", "ghost-entity")
+        .attr("d", pathGen)
+        .attr("fill", "none")
+        .attr("stroke", "rgba(251, 191, 36, 0.35)")
+        .attr("stroke-width", 0.8)
+        .attr("stroke-dasharray", "3,3");
+
+      // 当前历史版图分色填充
       gHist.style("display", layers.histMap ? null : "none");
-      gExtZones.style("display", layers.histMap ? null : "none");
-
       const histFeatures = (histData && Array.isArray(histData.features)) ? histData.features : [];
       gHist.selectAll("path.hist-entity")
         .data(histFeatures, (d, i) => `${era.histYear}_${i}`)
@@ -679,36 +767,6 @@
             evt,
             `<strong>${title}</strong><br/><span style="color:#94a3b8">时期切片：${era.histYear}</span>${partOf ? `<br/>归属/关联：${partOf}` : ""}`
           );
-        })
-        .on("mouseleave", hideTip);
-
-      // 外部视角对东亚的内部地理区分虚线框
-      const activeExtZones = EXT_EAST_ASIA_ZONES
-        .filter(z => currentEraIdx >= z.eraMin)
-        .map((z, i) => ({
-          id: `ext_zone_${currentEraIdx}_${i}`,
-          name: z.name,
-          color: z.color,
-          d: pathGen({
-            type: "Feature",
-            geometry: { type: "Polygon", coordinates: [z.coords] }
-          })
-        }))
-        .filter(z => z.d);
-
-      gExtZones.selectAll("path.ext-zone")
-        .data(activeExtZones, d => d.id)
-        .join("path")
-        .attr("class", "ext-zone")
-        .attr("d", d => d.d)
-        .attr("fill", d => d.color)
-        .attr("fill-opacity", 0.06)
-        .attr("stroke", d => d.color)
-        .attr("stroke-width", 1.3)
-        .attr("stroke-dasharray", "5,3")
-        .style("cursor", "pointer")
-        .on("mousemove", (evt, d) => {
-          showTip(evt, `<strong>${d.name}</strong><br/><span style="color:#94a3b8">外部视角地理分区（非本土自称）</span>`);
         })
         .on("mouseleave", hideTip);
 
@@ -745,10 +803,11 @@
         })
         .on("mouseleave", hideTip);
 
+      // 连续累积的迁徙弧线与小人图标
       gRoutes.style("display", layers.routes ? null : "none");
       gWalkers.style("display", layers.routes ? null : "none");
 
-      const allRoutes = getCumulativeRoutes(currentEraIdx);
+      const allRoutes = getCumulativeRoutes(currentEraIdx, activeStory);
       const routePaths = allRoutes.map(r => {
         const p1 = projection(r.from);
         const p2 = projection(r.to);
@@ -771,9 +830,9 @@
         .attr("d", d => d.d)
         .attr("fill", "none")
         .attr("stroke", d => d.sea ? "#38bdf8" : "#a78bfa")
-        .attr("stroke-width", d => d.isCurrent ? 2.1 : 1.3)
+        .attr("stroke-width", d => d.isCurrent ? (d.matchesStory ? 2.3 : 1.4) : 1.2)
         .attr("stroke-dasharray", d => d.sea ? "5,4" : (d.isCurrent ? null : "2,3"))
-        .attr("opacity", d => d.isCurrent ? 0.9 : 0.38)
+        .attr("opacity", d => !d.matchesStory ? 0.12 : (d.isCurrent ? 0.92 : 0.38))
         .on("mousemove", (evt, d) => {
           showTip(
             evt,
@@ -784,8 +843,9 @@
 
       gWalkers.selectAll("*").remove();
       routePaths.forEach(r => {
+        if (!r.matchesStory) return;
         const dur = r.sea ? 7.5 : 6.5;
-        const walkerOpacity = r.isCurrent ? 1 : 0.45;
+        const walkerOpacity = r.isCurrent ? 1 : 0.42;
         for (let k = 0; k < r.walkers; k++) {
           const beginOffset = -(k * (dur / r.walkers)).toFixed(2);
           const g = gWalkers.append("g")
@@ -845,10 +905,10 @@
         .data(d => [d])
         .join("circle")
         .attr("class", "pulse-ring")
-        .attr("r", 8)
-        .attr("fill", "rgba(56, 189, 248, 0.22)")
-        .attr("stroke", "#38bdf8")
-        .attr("stroke-width", 1.2);
+        .attr("r", d => d.id === activeNodeId ? 12 : 8)
+        .attr("fill", d => d.id === activeNodeId ? "rgba(245, 158, 11, 0.25)" : "rgba(56, 189, 248, 0.22)")
+        .attr("stroke", d => d.id === activeNodeId ? "#f59e0b" : "#38bdf8")
+        .attr("stroke-width", 1.3);
 
       nodeGroups.selectAll("circle.dot")
         .data(d => [d])
