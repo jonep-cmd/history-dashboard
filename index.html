@@ -90,7 +90,7 @@
       position: absolute;
       left: 16px;
       bottom: 14px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid #24324a;
       border-radius: 6px;
       padding: 6px 10px;
@@ -220,7 +220,7 @@
     <div class="controls">
       <button class="layer-btn active" data-layer="histMap">历史版图填色与边界</button>
       <button class="layer-btn active" data-layer="pop">人口分布亮度</button>
-      <button class="layer-btn active" data-layer="routes">迁徙小人与弧线</button>
+      <button class="layer-btn active" data-layer="routes">连续迁徙小人与弧线</button>
       <button class="layer-btn active" data-layer="nodes">观察与外部视角节点</button>
     </div>
   </header>
@@ -233,7 +233,7 @@
           <circle cx="0" cy="-5" r="2.6" fill="#fef08a"></circle>
           <path d="M-3.5,0.5 C-3.5,-1.5 3.5,-1.5 3.5,0.5 L2.8,5 L-2.8,5 Z" fill="#facc15"></path>
         </svg>
-        <span>1 个小人 = ≤ 500万迁徙/流动人口（超过 500万 每 500万 增加 1 个小人）</span>
+        <span>1 个小人 = ≤ 500万（超 500万 每 500万 +1）｜亮色为当前阶段，淡色为前期累积轨迹</span>
       </div>
     </div>
     <aside>
@@ -259,71 +259,72 @@
   <div class="tooltip" id="tooltip"></div>
 
   <script>
-    // count 表示估算迁徙/流动人口（单位：人），500万以下统一显示 1 个小人
+    // 连续迁徙链条设计：后一阶段的起点接续前一阶段的落点，且历史路线在后续阶段累积保留
     const ERAS = [
       {
-        label: "约 7万年前 · 非洲出发",
+        label: "约 7万年前 · 非洲出发与推进红海",
         histYear: "bc10000",
-        summary: "早期智人主干在东非集聚并向红海门户推进；历史版图参考远古时期（bc10000）底图，人口集中在非洲适宜区域。",
+        summary: "早期智人主干从东非高地/裂谷出发向红海门户推进；历史版图参考远古时期（bc10000）底图。",
         popSpots: [
           { name: "东非高地与裂谷带", coords: [37.5, 4.5], r: 75, intensity: 0.85 },
           { name: "南部非洲沿海", coords: [24.0, -31.0], r: 55, intensity: 0.45 }
         ],
         routes: [
-          { from: [37.5, 4.5], to: [43.5, 13.0], label: "向红海门户移动", sea: false, count: 100000 }
+          { from: [37.5, 4.5], to: [43.5, 13.0], label: "东非 → 红海门户", sea: false, count: 100000 }
         ],
         nodeIds: ["east_africa"]
       },
       {
-        label: "约 6万 - 5万年前 · 走出非洲与混合",
+        label: "约 6万 - 5万年前 · 经红海入西亚并沿南亚扩散",
         histYear: "bc10000",
-        summary: "人群跨出非洲进入西亚与南亚沿海，与尼安德特人、丹尼索瓦人发生基因接触与混合。",
+        summary: "接续红海门户进入西亚（黎凡特/两河一带）发生古人类混合，并由此沿南亚沿海继续向东推进。",
         popSpots: [
           { name: "东非与红海沿岸", coords: [39.5, 9.0], r: 70, intensity: 0.65 },
           { name: "黎凡特与波斯湾边缘", coords: [44.0, 29.0], r: 65, intensity: 0.55 },
           { name: "南亚与巽他陆架沿海", coords: [85.0, 14.0], r: 85, intensity: 0.6 }
         ],
         routes: [
-          { from: [43.5, 13.0], to: [44.0, 29.0], label: "进入西亚与古人类接触带", sea: false, count: 200000 },
-          { from: [44.0, 29.0], to: [85.0, 14.0], label: "沿南亚沿海向东扩散", sea: false, count: 150000 }
+          { from: [43.5, 13.0], to: [44.0, 29.0], label: "红海门户 → 西亚接触带", sea: false, count: 200000 },
+          { from: [44.0, 29.0], to: [85.0, 14.0], label: "西亚 → 南亚沿海扩散", sea: false, count: 150000 }
         ],
         nodeIds: ["east_africa", "levant_contact"]
       },
       {
-        label: "约 4.5万 - 3.5万年前 · 欧亚与萨胡尔扩散",
+        label: "约 4.5万 - 3.5万年前 · 自西亚分赴欧洲、东亚与萨胡尔",
         histYear: "bc10000",
-        summary: "人类跨海抵达萨胡尔大陆（澳大利亚/新几内亚），并向欧洲与东亚草原/河谷带扩散。",
+        summary: "从西亚与南亚沿海出发继续向西进入欧洲、向东进入东亚，并由东南亚跨海抵达萨胡尔大陆。",
         popSpots: [
           { name: "萨胡尔大陆沿海", coords: [135.0, -22.0], r: 75, intensity: 0.5 },
           { name: "南欧与多瑙河流域", coords: [16.0, 44.0], r: 70, intensity: 0.55 },
           { name: "东亚中纬度河谷与沿海", coords: [114.0, 32.0], r: 85, intensity: 0.65 }
         ],
         routes: [
-          { from: [104.0, 3.0], to: [135.0, -22.0], label: "跨海抵达萨胡尔", sea: true, count: 80000 },
-          { from: [44.0, 29.0], to: [16.0, 44.0], label: "进入欧洲", sea: false, count: 300000 },
-          { from: [55.0, 35.0], to: [114.0, 32.0], label: "进入东亚", sea: false, count: 350000 }
+          { from: [44.0, 29.0], to: [16.0, 44.0], label: "西亚 → 欧洲", sea: false, count: 300000 },
+          { from: [44.0, 29.0], to: [114.0, 32.0], label: "西亚 → 东亚", sea: false, count: 350000 },
+          { from: [104.0, 3.0], to: [135.0, -22.0], label: "东南亚 → 萨胡尔跨海", sea: true, count: 80000 }
         ],
         nodeIds: ["sahul_crossing", "europe_paleo"]
       },
       {
-        label: "约 2万 - 1.5万年前 · 跨越白令进入美洲",
+        label: "约 2万 - 1.5万年前 · 经东亚/东北亚与白令进入美洲",
         histYear: "bc10000",
-        summary: "末次盛冰期前后，人群经白令陆桥进入北美并沿太平洋海岸与内陆向南扩散。",
+        summary: "接续东亚与北亚方向向白令陆桥推进，跨越进入北美并向南美延续扩散。",
         popSpots: [
           { name: "白令与阿拉斯加边缘", coords: [-155.0, 62.0], r: 55, intensity: 0.4 },
           { name: "北美西部与中部", coords: [-105.0, 39.0], r: 75, intensity: 0.45 },
           { name: "安第斯与南美沿海", coords: [-72.0, -14.0], r: 70, intensity: 0.45 }
         ],
         routes: [
-          { from: [165.0, 62.0], to: [-155.0, 62.0], label: "经白令陆桥进入美洲", sea: false, count: 120000 },
-          { from: [-155.0, 62.0], to: [-72.0, -14.0], label: "向南美扩散", sea: false, count: 180000 }
+          { from: [114.0, 32.0], to: [165.0, 62.0], label: "东亚 → 白令门户", sea: false, count: 150000 },
+          { from: [165.0, 62.0], to: [-155.0, 62.0], label: "白令陆桥 → 北美", sea: false, count: 120000 },
+          { from: [-155.0, 62.0], to: [-72.0, -14.0], label: "北美 → 南美扩散", sea: false, count: 180000 }
         ],
         nodeIds: ["beringia_americas"]
       },
       {
         label: "约前 3500 - 前 500 年 · 古典版图与早期外部称谓",
         histYear: "bc500",
-        summary: "加载约前 500 年历史版图，各历史实体独立分色；南亚与地中海文献开始出现对东方丝绸与 Cīna / Seres 的记录。",
+        summary: "加载约前 500 年历史版图，各历史实体独立分色；在既有迁徙格局之上出现两河—尼罗河、西亚—印度河之间的定居与交流。",
         popSpots: [
           { name: "美索不达米亚两河流域", coords: [44.4, 33.3], r: 75, intensity: 0.9 },
           { name: "尼罗河三角洲与河谷", coords: [31.2, 29.8], r: 70, intensity: 0.9 },
@@ -331,15 +332,15 @@
           { name: "黄河与长江冲积平原", coords: [114.5, 33.5], r: 95, intensity: 0.88 }
         ],
         routes: [
-          { from: [44.4, 33.3], to: [31.2, 29.8], label: "两河与尼罗河交流", sea: false, count: 1200000 },
-          { from: [44.4, 33.3], to: [78.0, 26.5], label: "西亚与印度河联系", sea: false, count: 900000 }
+          { from: [44.4, 33.3], to: [31.2, 29.8], label: "两河 ↔ 尼罗河交流", sea: false, count: 1200000 },
+          { from: [44.4, 33.3], to: [78.0, 26.5], label: "西亚 → 印度河定居带", sea: false, count: 900000 }
         ],
         nodeIds: ["mesopotamia_nile", "ext_cina_seres"]
       },
       {
         label: "公元 3 - 8 世纪 · 罗马演进、伊朗高原与外部记录",
         histYear: "200",
-        summary: "加载公元 200 年前后历史版图，不同历史版块独立分色显示；粟特文书、突厥碑铭与波斯史书从外部记录东亚。",
+        summary: "加载公元 200 年前后历史版图；中亚绿洲与伊朗高原之间形成持续商贸与人员往来，粟特文书、突厥碑铭与波斯史书从外部记录东亚。",
         popSpots: [
           { name: "地中海与意大利/高卢", coords: [12.0, 42.0], r: 85, intensity: 0.85 },
           { name: "伊朗高原与河中绿洲", coords: [56.0, 35.0], r: 75, intensity: 0.8 },
@@ -347,15 +348,15 @@
           { name: "东亚平原与河西绿洲", coords: [113.5, 33.0], r: 95, intensity: 0.9 }
         ],
         routes: [
-          { from: [66.9, 39.7], to: [108.9, 34.3], label: "粟特与中亚商路", sea: false, count: 2500000 },
-          { from: [71.5, 42.5], to: [52.0, 35.0], label: "怛罗斯与波斯通道", sea: false, count: 1800000 }
+          { from: [108.9, 34.3], to: [66.9, 39.7], label: "东亚绿洲 → 中亚粟特商路", sea: false, count: 2500000 },
+          { from: [66.9, 39.7], to: [52.0, 35.0], label: "中亚 → 伊朗高原与怛罗斯通道", sea: false, count: 1800000 }
         ],
         nodeIds: ["ext_sogdian_turkic", "ext_talas_persia"]
       },
       {
         label: "9 - 14 世纪 · 中世纪版图、日本、伊朗、印度与游记",
         histYear: "1300",
-        summary: "加载公元 1300 年前后历史版图，各历史区域分色呈现；日本僧侣日记、波斯《史集》与伊本·白图泰游记从外部记录东亚。",
+        summary: "加载公元 1300 年前后历史版图；伊朗/伊利汗国、印度洋—南海航线与东海航线延续连接，日本僧侣日记、波斯《史集》与游记记录东亚。",
         popSpots: [
           { name: "西欧与地中海沿岸", coords: [8.0, 45.0], r: 85, intensity: 0.82 },
           { name: "中东与印度洋沿岸", coords: [55.0, 25.0], r: 80, intensity: 0.82 },
@@ -363,16 +364,16 @@
           { name: "东亚与日本列岛定居带", coords: [116.0, 32.0], r: 98, intensity: 0.94 }
         ],
         routes: [
-          { from: [58.0, 36.0], to: [116.4, 39.9], label: "伊利汗国与欧亚陆路", sea: false, count: 3200000 },
-          { from: [55.0, 24.0], to: [113.2, 23.1], label: "印度洋与南海航线", sea: true, count: 2800000 },
-          { from: [119.0, 31.5], to: [135.8, 35.0], label: "东海航线", sea: true, count: 1500000 }
+          { from: [58.0, 36.0], to: [116.4, 39.9], label: "伊朗/伊利汗国 ↔ 欧亚陆路", sea: false, count: 3200000 },
+          { from: [55.0, 24.0], to: [113.2, 23.1], label: "波斯湾/印度洋 → 南海航线", sea: true, count: 2800000 },
+          { from: [119.0, 31.5], to: [135.8, 35.0], label: "东海 → 日本列岛航线", sea: true, count: 1500000 }
         ],
         nodeIds: ["ext_enin_japan", "ext_rashid_ibn"]
       },
       {
         label: "16 - 19 世纪 · 近代早期版图与外部档案",
         histYear: "1800",
-        summary: "加载 1800 年前后历史版图并分色显示；沙俄西伯利亚远征与《尼布楚条约》从北亚拼合疆界，葡西荷东印度公司与使团档案从沿海记录贸易与人口流动。",
+        summary: "加载 1800 年前后历史版图；沙俄西伯利亚推进向东延伸，欧洲与印度洋/南海/跨大西洋航线展开大规模跨洋流动。",
         popSpots: [
           { name: "欧洲与大西洋沿岸", coords: [4.0, 48.0], r: 90, intensity: 0.9 },
           { name: "美洲沿海与殖民定居区", coords: [-75.0, 22.0], r: 85, intensity: 0.72 },
@@ -380,16 +381,16 @@
           { name: "东亚密集定居带", coords: [114.0, 31.5], r: 105, intensity: 0.98 }
         ],
         routes: [
-          { from: [80.0, 56.0], to: [122.0, 53.0], label: "西伯利亚与黑龙江勘测线", sea: false, count: 3000000 },
-          { from: [-9.0, 38.7], to: [113.5, 22.2], label: "大航海与沿海贸易航线", sea: true, count: 4500000 },
-          { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "跨大西洋航线", sea: true, count: 12000000 }
+          { from: [80.0, 56.0], to: [122.0, 53.0], label: "西伯利亚 → 黑龙江北疆推进", sea: false, count: 3000000 },
+          { from: [-9.0, 38.7], to: [113.5, 22.2], label: "欧洲 → 印度洋与东亚沿海航线", sea: true, count: 4500000 },
+          { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "欧洲 → 美洲跨大西洋航线", sea: true, count: 12000000 }
         ],
         nodeIds: ["ext_russia_nerchinsk", "ext_european_maritime"]
       },
       {
         label: "20 - 21 世纪 · 现代全球人口与都市网络",
         histYear: "1994",
-        summary: "加载晚近历史底图（1994）并分色显示，同时叠加人口亮度与跨洲流动。",
+        summary: "加载晚近历史底图（1994）；在历史迁徙与航线累积之上，形成跨大西洋与跨太平洋的现代大规模人口流动。",
         popSpots: [
           { name: "东亚都市群", coords: [114.0, 31.0], r: 108, intensity: 1.0 },
           { name: "南亚人口稠密区", coords: [79.0, 22.5], r: 102, intensity: 1.0 },
@@ -399,8 +400,8 @@
           { name: "西非与东非人口集聚区", coords: [8.0, 10.0], r: 82, intensity: 0.82 }
         ],
         routes: [
-          { from: [10.0, 48.0], to: [-92.0, 38.0], label: "跨大西洋现代流动", sea: true, count: 22000000 },
-          { from: [114.0, 31.0], to: [-118.0, 34.0], label: "跨太平洋现代流动", sea: true, count: 18000000 }
+          { from: [10.0, 48.0], to: [-92.0, 38.0], label: "欧洲 ↔ 北美现代跨大西洋流动", sea: true, count: 22000000 },
+          { from: [114.0, 31.0], to: [-118.0, 34.0], label: "东亚 ↔ 北美现代跨太平洋流动", sea: true, count: 18000000 }
         ],
         nodeIds: ["modern_global"]
       }
@@ -429,7 +430,6 @@
       "#0284c7", "#9333ea", "#e11d48", "#16a34a"
     ];
 
-    // 优先按实体自身名称独立算色，避免同归属区域连成一片
     function getEntityColor(props, idx) {
       const key = String((props && (props.NAME || props.name || props.PART_OF || props.part_of)) || idx);
       let hash = 0;
@@ -439,7 +439,6 @@
       return PALETTE[hash % PALETTE.length];
     }
 
-    // 迁徙小人换算规则：500万以下（含）统一算 1 个小人
     function getWalkerCount(population) {
       const n = Number(population) || 0;
       if (n <= 5_000_000) return 1;
@@ -450,6 +449,24 @@
       const n = Number(population) || 0;
       if (n >= 10_000) return `${Math.round(n / 10_000)} 万`;
       return `${n.toLocaleString()} 人`;
+    }
+
+    // 累积当前阶段及之前所有阶段的路线，并标记 isCurrent
+    function getCumulativeRoutes(eraIdx) {
+      const list = [];
+      for (let e = 0; e <= eraIdx; e++) {
+        const era = ERAS[e];
+        const isCurrent = e === eraIdx;
+        (era.routes || []).forEach((r, rIdx) => {
+          list.push({
+            ...r,
+            eraLabel: era.label.split("·")[0].trim(),
+            isCurrent,
+            id: `route_e${e}_r${rIdx}`
+          });
+        });
+      }
+      return list;
     }
 
     const layers = { histMap: true, pop: true, routes: true, nodes: true };
@@ -658,11 +675,12 @@
         })
         .on("mouseleave", hideTip);
 
-      // 迁徙弧线与小人图标
+      // 连续累积的迁徙弧线与小人图标
       gRoutes.style("display", layers.routes ? null : "none");
       gWalkers.style("display", layers.routes ? null : "none");
 
-      const routePaths = era.routes.map((r, i) => {
+      const allRoutes = getCumulativeRoutes(currentEraIdx);
+      const routePaths = allRoutes.map(r => {
         const p1 = projection(r.from);
         const p2 = projection(r.to);
         if (!p1 || !p2) return null;
@@ -672,7 +690,6 @@
         return {
           ...r,
           walkers,
-          id: `route_${currentEraIdx}_${i}`,
           d: `M${p1[0]},${p1[1]} Q${mx},${my} ${p2[0]},${p2[1]}`
         };
       }).filter(Boolean);
@@ -685,29 +702,30 @@
         .attr("d", d => d.d)
         .attr("fill", "none")
         .attr("stroke", d => d.sea ? "#38bdf8" : "#a78bfa")
-        .attr("stroke-width", 1.8)
-        .attr("stroke-dasharray", d => d.sea ? "5,4" : null)
-        .attr("opacity", 0.78)
+        .attr("stroke-width", d => d.isCurrent ? 2.1 : 1.3)
+        .attr("stroke-dasharray", d => d.sea ? "5,4" : (d.isCurrent ? null : "2,3"))
+        .attr("opacity", d => d.isCurrent ? 0.9 : 0.38)
         .on("mousemove", (evt, d) => {
           showTip(
             evt,
-            `<strong>${d.label}</strong><br/>类型：${d.sea ? "跨海/沿海航线" : "陆路/绿洲/草原通道"}<br/>估算规模：约 ${formatPop(d.count)}（${d.walkers} 个小人）`
+            `<strong>${d.label}</strong><br/>阶段：${d.eraLabel}（${d.isCurrent ? "当前活跃" : "前期累积"}）<br/>类型：${d.sea ? "跨海/沿海航线" : "陆路/绿洲/草原通道"}<br/>估算规模：约 ${formatPop(d.count)}（${d.walkers} 个小人）`
           );
         })
         .on("mouseleave", hideTip);
 
-      // 重绘小人（沿着对应弧线平滑移动）
       gWalkers.selectAll("*").remove();
       routePaths.forEach(r => {
-        const dur = r.sea ? 7 : 6;
+        const dur = r.sea ? 7.5 : 6.5;
+        const walkerOpacity = r.isCurrent ? 1 : 0.45;
         for (let k = 0; k < r.walkers; k++) {
           const beginOffset = -(k * (dur / r.walkers)).toFixed(2);
           const g = gWalkers.append("g")
+            .attr("opacity", walkerOpacity)
             .style("cursor", "pointer")
             .on("mousemove", evt => {
               showTip(
                 evt,
-                `<strong>${r.label}</strong><br/>估算规模：约 ${formatPop(r.count)}<br/>图示：${r.walkers} 个小人（≤ 500万算 1 个）`
+                `<strong>${r.label}</strong><br/>阶段：${r.eraLabel}（${r.isCurrent ? "当前活跃" : "前期累积"}）<br/>估算规模：约 ${formatPop(r.count)}<br/>图示：${r.walkers} 个小人（≤ 500万算 1 个）`
               );
             })
             .on("mouseleave", hideTip);
@@ -715,7 +733,7 @@
           g.append("circle")
             .attr("cx", 0)
             .attr("cy", -5)
-            .attr("r", 2.5)
+            .attr("r", r.isCurrent ? 2.6 : 2.1)
             .attr("fill", "#fef08a");
 
           g.append("path")
