@@ -265,3 +265,23 @@ input[type="range"] {
   .main-grid { grid-template-columns: 1fr; grid-template-rows: 56vh 1fr; }
   aside { border-left: none; border-top: 1px solid #1f2937; }
 }
+.brief-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.brief-list li {
+  position: relative;
+  padding-left: 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+.brief-list li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #38bdf8;
+  font-weight: bold;
+}
