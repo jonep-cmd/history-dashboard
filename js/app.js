@@ -145,7 +145,13 @@ async function setEra(idx, updateStopIndex = true) {
   }
 
   document.getElementById("eraBadge").textContent = era.label;
-  document.getElementById("eraSummary").textContent = era.summary;
+  const summaryEl = document.getElementById("eraSummary");
+if (Array.isArray(era.briefs) && era.briefs.length > 0) {
+  summaryEl.innerHTML = `<ul class="brief-list">${era.briefs.map(b => `<li>${b}</li>`).join("")}</ul>`;
+} else {
+  summaryEl.textContent = era.summary || "";
+}
+
 
   const listEl = document.getElementById("eventList");
   listEl.innerHTML = "";
