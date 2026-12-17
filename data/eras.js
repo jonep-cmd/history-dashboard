@@ -1,5 +1,5 @@
 // 细化后的 16 个全球连续时序阶段
-// 原则：每个时期都有全球各大区事件；只不引用中国内部资料；其他地区与史料均可正常使用
+// 原则：地图上每期均有全球节点与当期迁徙/航贸路线；只不引用中国内部资料
 const ERAS = [
   {
     label: "约 7万年前 · 东非高地集聚与出发",
@@ -162,7 +162,8 @@ const ERAS = [
       { from: [11.5, 5.0], to: [32.0, 1.0], label: "西非/中非 → 东非大湖区（班图迁徙）", sea: false, count: 1200000, track: "internal_continents" },
       { from: [32.0, 1.0], to: [28.0, -26.0], label: "东非 → 南部非洲扩散", sea: false, count: 1000000, track: "internal_continents" },
       { from: [44.4, 33.3], to: [31.2, 29.8], label: "两河 ↔ 尼罗河交流", sea: false, count: 1200000, track: "out_of_africa" },
-      { from: [44.4, 33.3], to: [78.0, 26.5], label: "西亚 → 印度河定居带", sea: false, count: 900000, track: "out_of_africa" }
+      { from: [44.4, 33.3], to: [78.0, 26.5], label: "西亚 → 印度河定居带", sea: false, count: 900000, track: "out_of_africa" },
+      { from: [78.0, 20.0], to: [106.0, 10.0], label: "南亚沿岸 → 东南亚早期航贸", sea: true, count: 600000, track: "external_east_asia" }
     ],
     nodeIds: ["mesopotamia_nile", "iran_plateau_early", "india_classical", "bantu_africa_spread", "southeast_asia_early_trade", "americas_formative_classic", "east_europe_steppe_early", "sahul_crossing"]
   },
@@ -185,7 +186,8 @@ const ERAS = [
     routes: [
       { from: [10.0, 60.0], to: [10.5, 55.5], label: "北欧（挪威/丹麦）南下日耳曼走廊", sea: false, count: 400000, track: "internal_continents" },
       { from: [10.5, 55.5], to: [-1.5, 52.5], label: "丹麦/北欧 → 不列颠群岛", sea: true, count: 350000, track: "internal_continents" },
-      { from: [108.9, 34.3], to: [66.9, 39.7], label: "东亚绿洲 → 中亚商路", sea: false, count: 2200000, track: "external_east_asia" }
+      { from: [108.9, 34.3], to: [66.9, 39.7], label: "东亚绿洲 → 中亚商路", sea: false, count: 2200000, track: "external_east_asia" },
+      { from: [126.8, 36.5], to: [135.8, 34.7], label: "朝鲜半岛 → 日本列岛海域往来", sea: true, count: 450000, track: "external_east_asia" }
     ],
     nodeIds: ["norse_germanic_south", "east_europe_steppe_early", "india_classical", "southeast_asia_early_trade", "bantu_africa_spread", "americas_formative_classic", "japan_early_polity", "sahul_crossing"]
   },
@@ -257,7 +259,10 @@ const ERAS = [
     ],
     routes: [
       { from: [58.0, 36.0], to: [116.4, 39.9], label: "伊朗/伊利汗国 ↔ 欧亚陆路", sea: false, count: 3200000, track: "external_east_asia" },
-      { from: [55.0, 24.0], to: [113.2, 23.1], label: "波斯湾/印度洋 → 南海航线", sea: true, count: 2800000, track: "external_east_asia" }
+      { from: [55.0, 24.0], to: [113.2, 23.1], label: "波斯湾/印度洋 → 南海航线", sea: true, count: 2800000, track: "external_east_asia" },
+      { from: [37.6, 55.7], to: [48.0, 46.0], label: "罗斯/伏尔加河路 ↔ 草原与里海/黑海商道", sea: false, count: 950000, track: "internal_continents" },
+      { from: [-8.0, 12.6], to: [15.0, 28.0], label: "西非马里商道 ↔ 跨撒哈拉与地中海网络", sea: false, count: 1100000, track: "internal_continents" },
+      { from: [112.4, -7.5], to: [136.5, 35.2], label: "东南亚海岛香料航线 ↔ 日本沿海港湾", sea: true, count: 1300000, track: "external_east_asia" }
     ],
     nodeIds: ["ilkhanate_indian_ocean", "europe_13_14c", "russia_13_14c", "india_13_14c", "southeast_asia_13_14c", "africa_13_14c", "americas_13_14c", "australia_13_14c", "japan_kamakura_muromachi"]
   },
@@ -277,7 +282,9 @@ const ERAS = [
     ],
     routes: [
       { from: [-9.0, 38.7], to: [113.5, 22.2], label: "伊比利亚/欧洲 → 印度洋与东亚沿海", sea: true, count: 3500000, track: "external_east_asia" },
-      { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "欧洲 → 美洲跨大西洋早期航线", sea: true, count: 4800000, track: "out_of_africa" }
+      { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "欧洲 → 美洲跨大西洋早期航线", sea: true, count: 4800000, track: "out_of_africa" },
+      { from: [72.8, 19.0], to: [103.8, 1.3], label: "印度洋西岸 ↔ 马六甲与东南亚香料航路", sea: true, count: 2400000, track: "external_east_asia" },
+      { from: [136.5, 35.2], to: [121.0, 14.6], label: "日本沿海与琉球海域 ↔ 东南亚/南海航贸", sea: true, count: 900000, track: "external_east_asia" }
     ],
     nodeIds: ["atlantic_maritime_16c", "europe_13_14c", "russia_13_14c", "india_13_14c", "southeast_asia_13_14c", "africa_13_14c", "americas_13_14c", "australia_13_14c", "japan_kamakura_muromachi"]
   },
@@ -286,7 +293,7 @@ const ERAS = [
     histYear: "1800",
     tracks: ["external_east_asia", "internal_continents"],
     briefs: [
-      "北亚与沙俄：沙俄勘察与拓殖向西伯利亚与黑龙江流域推进，留下俄国国家档案与界务文书。",
+      "北亚与沙俄：沙俄勘察与拓殖向西伯利亚与北亚远东推进，留下俄国国家档案与界务文书。",
       "欧洲、英国与美洲：不列颠与欧洲商业公司在跨大西洋与印度洋扩大航线，美洲定居区与非洲沿海联系持续。",
       "南亚、东南亚与澳洲：南亚与东南亚贸易网络活跃，澳大利亚与太平洋保持区域分布及早期接触。",
       "东亚周边：日本江户幕府确立体制并在长崎维持对外商贸窗口，朝鲜半岛与草原带维持各自演进。"
@@ -296,14 +303,17 @@ const ERAS = [
       { name: "东亚与北亚接触带", coords: [120.0, 42.0], r: 100, intensity: 0.95 }
     ],
     routes: [
-      { from: [80.0, 56.0], to: [122.0, 53.0], label: "西伯利亚 → 黑龙江北疆推进", sea: false, count: 3000000, track: "external_east_asia" }
+      { from: [80.0, 56.0], to: [122.0, 53.0], label: "西伯利亚 → 北亚远东推进", sea: false, count: 3000000, track: "external_east_asia" },
+      { from: [-1.5, 52.0], to: [-74.0, 40.7], label: "不列颠/欧洲 → 北美与大西洋商贸航线", sea: true, count: 3800000, track: "out_of_africa" },
+      { from: [-1.5, 52.0], to: [72.8, 19.0], label: "欧洲 → 印度洋与南亚商站航线", sea: true, count: 2600000, track: "external_east_asia" },
+      { from: [129.9, 32.7], to: [103.8, 1.3], label: "长崎与日本海域 ↔ 东南亚/印度洋商贸", sea: true, count: 850000, track: "external_east_asia" }
     ],
     nodeIds: ["russia_siberia_amur_17c", "britain_global_trade_17c", "japan_edo_nagasaki_17c", "atlantic_maritime_16c", "india_13_14c", "southeast_asia_13_14c", "africa_13_14c", "americas_13_14c", "australia_13_14c"]
   },
   {
     label: "18 - 19 世纪 · 近代早期版图、美洲/非洲、印度/伊朗、俄国与澳洲",
     histYear: "1800",
-    tracks: ["external_east_asia", "out_of_africa"],
+    tracks: ["external_east_asia", "out_of_africa", "internal_continents"],
     briefs: [
       "美洲与大西洋：美洲沿海与定居区人口及跨大西洋移民规模显著扩大，非洲与欧洲也经历深刻变动。",
       "俄国、印度与伊朗：俄罗斯帝国向欧亚腹地与中亚延伸，印度洋港口、伊朗高原与南亚贸易体系重组。",
@@ -317,7 +327,10 @@ const ERAS = [
       { name: "东亚与周边带", coords: [122.0, 36.0], r: 105, intensity: 0.98 }
     ],
     routes: [
-      { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "欧洲 → 美洲跨大西洋航线", sea: true, count: 12000000, track: "out_of_africa" }
+      { from: [-9.0, 38.7], to: [-70.0, 18.0], label: "欧洲 → 美洲跨大西洋航线", sea: true, count: 12000000, track: "out_of_africa" },
+      { from: [37.6, 55.7], to: [66.9, 39.7], label: "俄国欧亚腹地 → 中亚与北亚通道", sea: false, count: 4200000, track: "internal_continents" },
+      { from: [72.8, 19.0], to: [151.2, -33.9], label: "印度洋/东南亚 ↔ 澳大利亚与太平洋航线", sea: true, count: 3100000, track: "out_of_africa" },
+      { from: [52.0, 35.0], to: [72.8, 19.0], label: "伊朗高原 ↔ 南亚与波斯湾商贸走廊", sea: false, count: 2900000, track: "internal_continents" }
     ],
     nodeIds: ["americas_africa_atlantic_18c", "india_iran_maritime_18c", "russia_eurasia_18_19c", "southeast_asia_oceania_18_19c", "britain_global_trade_17c", "japan_edo_nagasaki_17c"]
   },
@@ -341,7 +354,9 @@ const ERAS = [
     ],
     routes: [
       { from: [10.0, 48.0], to: [-92.0, 38.0], label: "欧洲 ↔ 北美现代跨大西洋流动", sea: true, count: 22000000, track: "out_of_africa" },
-      { from: [114.0, 31.0], to: [-118.0, 34.0], label: "东亚 ↔ 北美现代跨太平洋流动", sea: true, count: 18000000, track: "out_of_africa" }
+      { from: [130.0, 35.0], to: [-118.0, 34.0], label: "东亚/环太平洋 ↔ 北美现代跨太平洋流动", sea: true, count: 18000000, track: "out_of_africa" },
+      { from: [8.0, 10.0], to: [10.0, 48.0], label: "非洲 → 欧洲跨区域人口流动", sea: true, count: 11000000, track: "internal_continents" },
+      { from: [79.0, 22.5], to: [55.0, 25.0], label: "南亚 → 中东/海湾现代劳务与人口流动", sea: true, count: 14000000, track: "internal_continents" }
     ],
     nodeIds: ["modern_global", "modern_east_asia_pacific", "modern_eurasia_russia", "modern_south_se_asia", "modern_africa_mideast", "modern_americas_oceania"]
   }
